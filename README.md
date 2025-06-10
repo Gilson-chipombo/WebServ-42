@@ -52,7 +52,7 @@ make run
 ## Autores
 
 - António Sebastião Pedro
-- Gilson Chipombo Bravo
+- Gilson Bravo Chipombo
 - Domingos Germano
 
 ## Licença
