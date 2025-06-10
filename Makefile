@@ -1,0 +1,38 @@
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2025/06/10 09:11:57 by ansebast          #+#    #+#              #
+#    Updated: 2025/06/10 11:20:57 by ansebast         ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
+
+CXX = c++
+FLAGS = -Wall -Wextra -Werror -g
+NAME = webserv
+SRC = src/main.cpp
+OBJS = $(SRC:src/%.cpp=build/%.o)
+
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+	$(CXX) $(FLAGS) $(OBJS) -o $(NAME)
+
+build/%.o: src/%.cpp
+	@mkdir -p build
+	$(CXX) $(FLAGS) -c $< -o $@	
+
+clean:
+	rm -rf $(OBJS)
+
+fclean: clean
+	rm -rf $(NAME)
+
+re: fclean all
+
+run:
+	@./webserv
