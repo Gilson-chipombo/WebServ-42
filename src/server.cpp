@@ -6,11 +6,11 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/21 17:40:21 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/06/21 19:25:28 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "server.hpp"
+#include "../includes/server.hpp"
 
 Server::Server(int port) {
     // Aqui futuramente podemos adicionar mais validacoes e lancar excecoes
@@ -25,7 +25,7 @@ Server::Server(int port) {
 }
 
 Server::~Server() {
-    for (int i = 0; i < _poll_fds.size(); ++i) {
+    for (size_t i = 0; i < _poll_fds.size(); ++i) {
         close(_poll_fds[i].fd);
     }
 }
