@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/06/10 09:23:28 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/06/21 16:56:44 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 int	main(void)
 {
 	std::cout << "Iniciando o projecto\n";
-	
-	return 0;
+	Server server(8080);
+    server.run();
+    return 0;
 }

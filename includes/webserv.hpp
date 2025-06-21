@@ -3,16 +3,25 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/06/10 11:19:42 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/06/21 17:39:39 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-# ifndef WEBSERV_HPP
-# define WEBSERV_HPP
+#ifndef WEBSERV_HPP
+#define WEBSERV_HPP
 
-# include <iostream>
+#include <iostream>
+#include <cstdlib>
+#include <unistd.h>
+#include <fcntl.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <errno.h>
+#include <vector>
+#include <poll.h>
+#include "server.hpp"
 
 # endif
