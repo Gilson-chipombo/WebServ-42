@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/25 15:25:46 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/06/25 16:01:59 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ void Server::run()
         exit(1);
     }
     
-    std::cout << "Server running on port " << _port << std::endl;
+    std::cout << WHITE << "Server running on port "<< YELLOW << _port << ER << std::endl;
     
 }
 void Server::initSocket() {
@@ -77,7 +77,7 @@ void Server::initSocket() {
         exit(1);
     }
 
-    std::cout << "Server initialized on port " << _port << std::endl;
+    std::cout << WHITE << "Server initialized on port " << YELLOW <<  _port << ER << std::endl;
 }
 
 
@@ -100,7 +100,7 @@ void Server::handleClients()
         exit(EXIT_FAILURE);
     }
     
-    std::cout << "\033[1;32mHandling clients...\033[0m" << std::endl;
+    std::cout << WHITE << "Listening..."<< ER << std::endl;
     _running = true;
     while (_running)
     {
@@ -123,6 +123,7 @@ void Server::handleClients()
                 struct sockaddr_in caddr;
                 socklen_t addrlen = sizeof(caddr);                
                 client_fd = accept(_server_fd, (struct sockaddr *)&caddr, &addrlen);
+                
                 if (client_fd == -1) {
                     std::cerr << "Error accepting client" << std::endl;
                     continue;
@@ -166,20 +167,22 @@ void Server::handleClients()
                     close(caddr_fd);
                 }
                 std::memset(buffer, 0, sizeof(buffer));
+                std::cout << WHITE << "Received and sended sucessfully\nCode:"<< GREEN "200" << ER << std::endl;
             } 
-            // else if (events[i].events & EPOLLOUT) 
-            // {
-            //     caddr_fd = events[i].data.fd;
-            //     std::this_thread::sleep_for(std::chrono::seconds(10));
-            //     ssize_t sent = send(caddr_fd, http_response, strlen(http_response), MSG_DONTWAIT);
-            //     if (sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
-            //         std::cerr << "Error sending to client [" << caddr_fd << "]" << std::endl;
-            //         shutdown(caddr_fd, SHUT_RDWR);
-            //         close(caddr_fd);
-            //     } else {
-            //         std::cout << "Ready to write data to client [" << caddr_fd << "]" << std::endl;
-            //     }
-            // } 
+            else if (events[i].events & EPOLLOUT) 
+            {
+                caddr_fd = events[i].data.fd;
+                
+                std::this_thread::sleep_for(std::chrono::seconds(10));
+                ssize_t sent = send(caddr_fd, http_response, strlen(http_response), MSG_DONTWAIT);
+                if (sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
+                    std::cerr << "Error sending to client [" << caddr_fd << "]" << std::endl;
+                    shutdown(caddr_fd, SHUT_RDWR);
+                    close(caddr_fd);
+                } else {
+                    std::cout << "Ready to write data to client [" << caddr_fd << "]" << std::endl;
+                }
+            } 
             else if (events[i].events & EPOLLERR) 
                 std::cerr << "\033[1;31m Error on socket\033[0m" << std::endl;
         }
