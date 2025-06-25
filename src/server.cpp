@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/24 12:33:53 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/06/25 15:25:46 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,75 +32,158 @@ Server::Server(int port) {
         std::cerr << "Porta inválida. Use uma porta entre 1024 e 65535." << std::endl;
         exit(1);
     }
+    _running = false;
     this->_port = port;
     this->_server_fd = -1;
     initSocket();
     run();
+    handleClients();
 }
 
 Server::~Server() {
-    for (size_t i = 0; i < _poll_fds.size(); ++i) {
-        close(_poll_fds[i].fd);
-    }
+    close(_epoll_fd);
+    close(_server_fd);
 }
 
 void Server::run()
 {
-    struct sockaddr_in caddr;
-    socklen_t addrlen = sizeof(caddr);
-    char buffer[BUFFER_SIZE];
-    
-    while (true)
-    {
-        int client_fd = accept(_server_fd, (struct sockaddr*)&caddr, &addrlen);
-        if (client_fd < 0) {
-            std::cerr << "Error accepting connection: " << std::endl;
-            continue; 
-        }
-        std::cout << "New client connected: " << std::endl;
-        recv(client_fd, &buffer, BUFFER_SIZE, 0);
-        std::cout << "Received data: " << buffer << std::endl;
-        send(client_fd, http_response, strlen(http_response), 0);
-        close(client_fd);
-        std::memset(&buffer, 0, sizeof(buffer));
-        // _client_fds.push_back(client_fd);
-        // for (size_t i = 0; i < _client_fds.size(); i++)
-        // {
-        //     int *client = &_client_fds[i];
-        //     if (*client < 0)
-        //     {
-        //         shutdown(*client, SHUT_RDWR);
-        //         std::cout << "Client disconnected: " << *client << std::endl;
-        //     }
-        // }
-        
+    if (listen(_server_fd, 10) < 0) {
+        std::cerr << "Error in listen: " << std::endl;
+        exit(1);
     }
     
     std::cout << "Server running on port " << _port << std::endl;
-
+    
 }
 void Server::initSocket() {
     
+    int opt = 1;
     std::memset(&saddr, 0, sizeof(saddr));
     saddr.sin_family = AF_INET;
     saddr.sin_addr.s_addr = htonl(INADDR_ANY);
     saddr.sin_port = htons(_port);
     
     _server_fd = socket(saddr.sin_family, SOCK_STREAM, 0);
-    if (_server_fd < 0) {
+    if (_server_fd < 0)
+    {
         std::cerr << "Errr creating socket server: " << std::endl;
         exit(1);
     }
+    setNonBlocking(_server_fd);
 
+    setsockopt(_server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     if (bind(_server_fd, (struct sockaddr*)&saddr, sizeof(saddr)) < 0) {
         std::cerr << "Error binding: " << std::endl;
         exit(1);
     }
 
-    if (listen(_server_fd, 10) < 0) {
-        std::cerr << "Error in listen: " << std::endl;
-        exit(1);
+    std::cout << "Server initialized on port " << _port << std::endl;
+}
+
+
+void Server::handleClients()
+{
+    char buffer[BUFFER_SIZE];
+
+    _epoll_fd = epoll_create(1);
+    if (_epoll_fd == -1) {
+        perror("epoll_create");
+        exit(EXIT_FAILURE);
     }
 
-    std::cout << "Server initialized on port " << _port << std::endl;
+    struct epoll_event ev;
+    ev.events = EPOLLIN;
+    ev.data.fd = _server_fd;
+
+    if (epoll_ctl(_epoll_fd, EPOLL_CTL_ADD, _server_fd, &ev) == -1) {
+        std::cerr << "Error adding server to the epoll instance" << std::endl;
+        exit(EXIT_FAILURE);
+    }
+    
+    std::cout << "\033[1;32mHandling clients...\033[0m" << std::endl;
+    _running = true;
+    while (_running)
+    {
+        nfds = epoll_wait(_epoll_fd, events, MAX_EVENTS, -1);
+        if (nfds < 0) {
+            std::cerr << "Error in epoll_wait: " << std::endl;
+            exit(EXIT_FAILURE);
+        }
+        if (nfds == 0) 
+        {
+            std::cout << "No events to handle, continuing..." << std::endl;
+            continue;
+        }
+        for (int i = 0; i < nfds; i++)
+        {
+            int caddr_fd;
+            if (events[i].data.fd == _server_fd) 
+            {
+                int client_fd;
+                struct sockaddr_in caddr;
+                socklen_t addrlen = sizeof(caddr);                
+                client_fd = accept(_server_fd, (struct sockaddr *)&caddr, &addrlen);
+                if (client_fd == -1) {
+                    std::cerr << "Error accepting client" << std::endl;
+                    continue;
+                }
+                setNonBlocking(client_fd);
+                ev.data.fd = client_fd;
+                ev.events = EPOLLIN;
+                if (epoll_ctl(_epoll_fd, EPOLL_CTL_ADD, client_fd, &ev) == -1)
+                {
+                    std::cerr << "Error adding client in epoll_instance" << std::endl;
+                    close(client_fd);
+                    continue;
+                }
+                std::cout << "New connection sucessfuly added" << std::endl;
+            } 
+            else if (events[i].events & EPOLLIN) 
+            {
+                caddr_fd = events[i].data.fd;
+                int r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
+                if (r_bytes < 0) {
+                    if (errno != EAGAIN && errno != EWOULDBLOCK) {
+                        std::cerr << "Error reading from client [" << caddr_fd << "]" << std::endl;
+                        shutdown(caddr_fd, SHUT_RDWR);
+                        close(caddr_fd);
+                    }
+                    continue;
+                }
+                if (r_bytes == 0)
+                {
+                    std::cout << "Client [" << caddr_fd << "] disconnected" << std::endl;
+                    shutdown(caddr_fd, SHUT_RDWR);
+                    close(caddr_fd);
+                    continue;
+                }
+                buffer[r_bytes] = '\0';
+                std::cout << "Data received from [" << caddr_fd << "] :\n" << buffer << std::endl;
+                ssize_t sent = send(caddr_fd, http_response, strlen(http_response), MSG_DONTWAIT);
+                if (sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
+                    std::cerr << "Error sending to client [" << caddr_fd << "]" << std::endl;
+                    shutdown(caddr_fd, SHUT_RDWR);
+                    close(caddr_fd);
+                }
+                std::memset(buffer, 0, sizeof(buffer));
+            } 
+            // else if (events[i].events & EPOLLOUT) 
+            // {
+            //     caddr_fd = events[i].data.fd;
+            //     std::this_thread::sleep_for(std::chrono::seconds(10));
+            //     ssize_t sent = send(caddr_fd, http_response, strlen(http_response), MSG_DONTWAIT);
+            //     if (sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
+            //         std::cerr << "Error sending to client [" << caddr_fd << "]" << std::endl;
+            //         shutdown(caddr_fd, SHUT_RDWR);
+            //         close(caddr_fd);
+            //     } else {
+            //         std::cout << "Ready to write data to client [" << caddr_fd << "]" << std::endl;
+            //     }
+            // } 
+            else if (events[i].events & EPOLLERR) 
+                std::cerr << "\033[1;31m Error on socket\033[0m" << std::endl;
+        }
+    }
+    close(_epoll_fd);
+    close(_server_fd);
 }

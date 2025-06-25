@@ -6,14 +6,14 @@
 #    By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/10 09:11:57 by ansebast          #+#    #+#              #
-#    Updated: 2025/06/21 19:27:55 by dgermano         ###   ########.fr        #
+#    Updated: 2025/06/25 14:47:43 by dgermano         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 CXX = c++
 FLAGS = -Wall -Wextra -Werror -g
 NAME = webserv
-SRC = src/main.cpp src/server.cpp
+SRC = src/main.cpp src/server.cpp src/webserv.cpp 
 OBJS = $(SRC:src/%.cpp=build/%.o)
 
 

@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/06/23 11:28:13 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/06/25 15:08:47 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,12 @@
 #include <errno.h>
 #include <vector>
 #include <poll.h>
+#include <sys/epoll.h>
+#include <thread>
+#include <chrono>
 #include "server.hpp"
+
+
+void setNonBlocking(int fd);
 
 # endif
