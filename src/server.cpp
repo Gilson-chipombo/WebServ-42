@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/25 16:01:59 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/06/25 16:10:32 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -173,7 +173,7 @@ void Server::handleClients()
             {
                 caddr_fd = events[i].data.fd;
                 
-                std::this_thread::sleep_for(std::chrono::seconds(10));
+                // std::this_thread::sleep_for(std::chrono::seconds(10));
                 ssize_t sent = send(caddr_fd, http_response, strlen(http_response), MSG_DONTWAIT);
                 if (sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
                     std::cerr << "Error sending to client [" << caddr_fd << "]" << std::endl;
