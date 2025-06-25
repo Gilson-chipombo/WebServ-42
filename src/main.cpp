@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/06/25 11:49:24 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/06/25 16:17:10 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,5 @@ int	main(void)
 {
 	std::cout << "Iniciando o projecto\n";
 	Server server(8080);
-    std::cout << "Servidor iniciado com sucesso na porta 8080\n";
     return 0;
 }

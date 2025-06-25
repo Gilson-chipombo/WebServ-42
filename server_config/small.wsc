@@ -1,0 +1,9 @@
+server {
+    listen 8080;
+    root /data/up1;
+
+    location / {
+    }
+}
+
+// Exemplo de configuracao igual a do ngnix
