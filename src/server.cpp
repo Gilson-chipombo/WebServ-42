@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/26 15:12:58 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/06/26 17:43:49 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,47 +20,6 @@ std::string content =
             "display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;'>"
             "<div><h1>The WebServer is running!</h1><p>Servidor rodando com sucesso </p></div>"
             "</body></html>";
-
-const std::map<int, std::string> status_messages = {
-    {200, "OK"},
-    {400, "Bad Request"},
-    {403, "Forbidden"},
-    {404, "Not Found"},
-    {404, "Method Not Allowed"},
-    {500, "Internal Server Error"}
-};
-
-std::string Server::generateHttpResponse (int status, const std::string& content){
-    std::stringstream  ss;
-    std::ifstream file;
-    std::stringstream buffer;
-        
-    (void) content;
-    if (status == 403)
-        file.open("src/errorPages/forbidden_403.html");
-     else if (status == 404)
-        file.open("src/errorPages/notfound_404.html");
-     else if (status == 500)
-        file.open("src/errorPages/internalErrorServer_500.html");
-     else
-        file.open("src/site.html");
-    
-    if (!file.is_open()){
-        std::cout << "NAO abriu o file";
-        exit(1);
-    }    
-    
-    buffer << file.rdbuf();  
-    
-    ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
-    << "Content-Type: "<< "text/html" << "\r\n"
-    << "Content-Length: " << buffer.str().length() << "\r\n"
-    << "\r\n"
-    << buffer.str();
-    
-    return ss.str();
-}
-
 
 Server::Server(int port) {
     // Aqui futuramente podemos adicionar mais validacoes e lancar excecoes
@@ -78,20 +37,13 @@ Server::Server(int port) {
     handleClients();
 }
 
-Server::~Server() {
-    close(_epoll_fd);
-    close(_server_fd);
-}
-
 void Server::run()
 {
     if (listen(_server_fd, 10) < 0) {
         std::cerr << "Error in listen: " << std::endl;
         exit(1);
     }
-    
     std::cout << WHITE << "Server running on port "<< YELLOW << _port << ER << std::endl;
-    
 }
 void Server::initSocket() {
     
@@ -139,8 +91,7 @@ void Server::handleClients()
     }
     
     std::cout << WHITE << "Listening..."<< ER << std::endl;
-    _running = true;
-    while (_running)
+    while (true)
     {
         nfds = epoll_wait(_epoll_fd, events, MAX_EVENTS, -1);
         if (nfds < 0) {
@@ -225,10 +176,14 @@ void Server::handleClients()
                 */
             }
             else if (events[i].events & EPOLLERR) 
-                std::cerr << "\033[1;31m Error on socket\033[0m" << std::endl;
-                
+                std::cerr << "\033[1;31m Error on socket\033[0m" << std::endl;   
         }
     }
+    close(_epoll_fd);
+    close(_server_fd);
+}
+
+Server::~Server() {
     close(_epoll_fd);
     close(_server_fd);
 }

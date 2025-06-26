@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/06/26 14:07:13 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/06/26 17:30:08 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,5 +35,6 @@
 #include <map>
 
 void setNonBlocking(int fd);
+std::string generateHttpResponse (int status, const std::string& content);
 
 # endif
