@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/25 14:49:02 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/06/26 15:13:15 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef SERVER_HPP
 #define SERVER_HPP
-#define BUFFER_SIZE 2048
+#define BUFFER_SIZE 1000000
 #define MAX_EVENTS 32
 
 #include "webserv.hpp"
@@ -33,6 +33,7 @@ class Server {
         void handleClients();
     public:
         Server(int port);
+        std::string generateHttpResponse (int status, const std::string& content);
         ~Server();
 
 };

@@ -3,20 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/25 16:55:03 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/06/26 15:12:58 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/server.hpp"
 
-const char *http_response =
-            "HTTP/1.1 200 OK\r\n"
-            "Content-Type: text/html\r\n"
-            "Content-Length: 303\r\n"
-            "\r\n"
+std::string content =
             "<!DOCTYPE html>"
             "<html>"
             "<head><title>WebServer</title></head>"
@@ -25,6 +21,47 @@ const char *http_response =
             "<div><h1>The WebServer is running!</h1><p>Servidor rodando com sucesso </p></div>"
             "</body></html>";
 
+const std::map<int, std::string> status_messages = {
+    {200, "OK"},
+    {400, "Bad Request"},
+    {403, "Forbidden"},
+    {404, "Not Found"},
+    {404, "Method Not Allowed"},
+    {500, "Internal Server Error"}
+};
+
+std::string Server::generateHttpResponse (int status, const std::string& content){
+    std::stringstream  ss;
+    std::ifstream file;
+    std::stringstream buffer;
+        
+    (void) content;
+    if (status == 403)
+        file.open("src/errorPages/forbidden_403.html");
+     else if (status == 404)
+        file.open("src/errorPages/notfound_404.html");
+     else if (status == 500)
+        file.open("src/errorPages/internalErrorServer_500.html");
+     else
+        file.open("src/site.html");
+    
+    if (!file.is_open()){
+        std::cout << "NAO abriu o file";
+        exit(1);
+    }    
+    
+    buffer << file.rdbuf();  
+    
+    ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
+    << "Content-Type: "<< "text/html" << "\r\n"
+    << "Content-Length: " << buffer.str().length() << "\r\n"
+    << "\r\n"
+    << buffer.str();
+    
+    return ss.str();
+}
+
+
 Server::Server(int port) {
     // Aqui futuramente podemos adicionar mais validacoes e lancar excecoes
     if (port < 1024 || port > 65535)
@@ -32,6 +69,7 @@ Server::Server(int port) {
         std::cerr << "Porta inválida. Use uma porta entre 1024 e 65535." << std::endl;
         exit(1);
     }
+    
     _running = false;
     this->_port = port;
     this->_server_fd = -1;
@@ -158,23 +196,25 @@ void Server::handleClients()
                     close(caddr_fd);
                     continue;
                 }
-                buffer[r_bytes] = '\0';
                 std::cout << "Data received from [" << caddr_fd << "] :\n" << buffer << std::endl;
-                ssize_t sent = send(caddr_fd, http_response, strlen(http_response), MSG_DONTWAIT);
+                buffer[r_bytes] = '\0';
+                std::string response = generateHttpResponse(200, content);
+               
+                ssize_t sent = send(caddr_fd, response.c_str(), response.length() , MSG_DONTWAIT);
                 if (sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
                     std::cerr << "Error sending to client [" << caddr_fd << "]" << std::endl;
                     shutdown(caddr_fd, SHUT_RDWR);
                     close(caddr_fd);
                 }
+                 close(caddr_fd);   
                 std::memset(buffer, 0, sizeof(buffer));
-                std::cout << WHITE << "Received and sended sucessfully\nCode:"<< GREEN "200" << ER << std::endl;
             } 
             else if (events[i].events & EPOLLOUT) 
             {
-                caddr_fd = events[i].data.fd;
+              /*  caddr_fd = events[i].data.fd;
                 
                 // std::this_thread::sleep_for(std::chrono::seconds(10));
-                ssize_t sent = send(caddr_fd, http_response, strlen(http_response), MSG_DONTWAIT);
+                ssize_t sent = send(caddr_fd, generateHttpResponse(200, content).c_str(), content.length(), MSG_DONTWAIT);
                 if (sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
                     std::cerr << "Error sending to client [" << caddr_fd << "]" << std::endl;
                     shutdown(caddr_fd, SHUT_RDWR);
@@ -182,9 +222,11 @@ void Server::handleClients()
                 } else {
                     std::cout << "Ready to write data to client [" << caddr_fd << "]" << std::endl;
                 }
-            } 
+                */
+            }
             else if (events[i].events & EPOLLERR) 
                 std::cerr << "\033[1;31m Error on socket\033[0m" << std::endl;
+                
         }
     }
     close(_epoll_fd);

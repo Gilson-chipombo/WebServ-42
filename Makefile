@@ -3,17 +3,17 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+         #
+#    By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/10 09:11:57 by ansebast          #+#    #+#              #
-#    Updated: 2025/06/25 14:47:43 by dgermano         ###   ########.fr        #
+#    Updated: 2025/06/26 12:18:14 by gbravo-f         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 CXX = c++
 FLAGS = -Wall -Wextra -Werror -g
 NAME = webserv
-SRC = src/main.cpp src/server.cpp src/webserv.cpp 
+SRC =src/server.cpp src/webserv.cpp src/main.cpp
 OBJS = $(SRC:src/%.cpp=build/%.o)
 
 
