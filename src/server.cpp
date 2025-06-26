@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/26 17:43:49 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/06/26 20:36:16 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,6 +45,19 @@ void Server::run()
     }
     std::cout << WHITE << "Server running on port "<< YELLOW << _port << ER << std::endl;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 void Server::initSocket() {
     
     int opt = 1;
@@ -90,6 +103,70 @@ void Server::handleClients()
         exit(EXIT_FAILURE);
     }
     
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
     std::cout << WHITE << "Listening..."<< ER << std::endl;
     while (true)
     {
@@ -131,7 +208,11 @@ void Server::handleClients()
             else if (events[i].events & EPOLLIN) 
             {
                 caddr_fd = events[i].data.fd;
+                
+                
                 int r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
+                
+                
                 if (r_bytes < 0) {
                     if (errno != EAGAIN && errno != EWOULDBLOCK) {
                         std::cerr << "Error reading from client [" << caddr_fd << "]" << std::endl;
@@ -147,7 +228,12 @@ void Server::handleClients()
                     close(caddr_fd);
                     continue;
                 }
-                std::cout << "Data received from [" << caddr_fd << "] :\n" << buffer << std::endl;
+
+                //Pasear requisicao HTTP
+                Server::parseHttpRequest(buffer, caddr_fd);
+                
+
+
                 buffer[r_bytes] = '\0';
                 std::string response = generateHttpResponse(200, content);
                
@@ -162,6 +248,72 @@ void Server::handleClients()
             } 
             else if (events[i].events & EPOLLOUT) 
             {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
               /*  caddr_fd = events[i].data.fd;
                 
                 // std::this_thread::sleep_for(std::chrono::seconds(10));
