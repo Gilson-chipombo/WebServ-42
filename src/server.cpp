@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/26 20:36:16 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/05 01:39:42 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,18 +46,6 @@ void Server::run()
     std::cout << WHITE << "Server running on port "<< YELLOW << _port << ER << std::endl;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 void Server::initSocket() {
     
     int opt = 1;
@@ -83,7 +71,6 @@ void Server::initSocket() {
     std::cout << WHITE << "Server initialized on port " << YELLOW <<  _port << ER << std::endl;
 }
 
-
 void Server::handleClients()
 {
     char buffer[BUFFER_SIZE];
@@ -102,71 +89,7 @@ void Server::handleClients()
         std::cerr << "Error adding server to the epoll instance" << std::endl;
         exit(EXIT_FAILURE);
     }
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
+        
     std::cout << WHITE << "Listening..."<< ER << std::endl;
     while (true)
     {
@@ -248,72 +171,7 @@ void Server::handleClients()
             } 
             else if (events[i].events & EPOLLOUT) 
             {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                
+          
               /*  caddr_fd = events[i].data.fd;
                 
                 // std::this_thread::sleep_for(std::chrono::seconds(10));
