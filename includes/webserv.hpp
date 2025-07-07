@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/06/26 20:05:44 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/07 22:31:43 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,6 +30,7 @@
 #include <poll.h>
 #include <sys/epoll.h>
 #include "server.hpp"
+#include "ServerConfig.hpp"
 #include <sstream>
 #include <fstream>
 #include <map>
