@@ -6,12 +6,11 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/07 22:43:36 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 08:29:37 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-# include "../includes/ServerConfig.hpp"
-# include <fstream>
+# include "../includes/webserv.hpp"
 # include <cctype>
 
 void ServerConfig::loadConfig(const std::string configFile)
@@ -33,15 +32,19 @@ void ServerConfig::loadConfig(const std::string configFile)
 		}
 		else if (line.find("listen") != std::string::npos) {
 			server.port = getPort(line);
+			std::cout << server.port << "\n";
 		}
 		else if (line.find("server_name") != std::string::npos) {
 			server.serverName = getServerName(line);
+			std::cout << server.serverName << "\n";
 		}
 		else if (line.find("root") != std::string::npos) {
 			server.root = getRoot(line);
+			std::cout << server.root << "\n";
 		}
 		else if (line.find("index") != std::string::npos) {
 			server.index = getIndex(line);
+			std::cout << server.index << "\n";
 		}
 		else if (line.find("}") != std::string::npos) {
 			servers.push_back(server);
@@ -51,27 +54,34 @@ void ServerConfig::loadConfig(const std::string configFile)
 
 int ServerConfig::getPort(std::string &str)
 {
-	std::cout << str << "\n";
-	str = trim(str);
-	std::cout << str << "\n";
+	int port;
+	std::vector<std::string> values = split(str, " ");
+	std::stringstream ss(values.at(1));
 
-	return (0);
-	
+	ss >> port;
+
+	return (port);
 }
 
 std::string ServerConfig::getServerName(std::string &str)
 {
-	return str;
+	std::vector<std::string> values = split(str, " ");
+	
+	return values.at(1);
 }
 
 std::string ServerConfig::getRoot(std::string &str)
 {
-	return str;
+	std::vector<std::string> values = split(str, " ");
+	
+	return values.at(1);
 }
 
 std::string ServerConfig::getIndex(std::string &str)
 {
-	return str;
+	std::vector<std::string> values = split(str, " ");
+	
+	return values.at(1);
 }
 
 std::string ServerConfig::getPath(std::string &str)
@@ -123,5 +133,5 @@ std::string ServerConfig::trim(std::string &str)
 	
 	for (end = str.length() - 1; end > start && std::isspace(str.at(end)); end--);
 	
-	return str.substr(start, end + 1);
+	return str.substr(start, end - start + 1);
 }

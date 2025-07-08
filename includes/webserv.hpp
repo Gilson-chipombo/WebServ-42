@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/07 22:31:43 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 08:26:43 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,5 +38,6 @@
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);
 std::string generateHttpResponse (int status, const std::string& content);
+std::vector<std::string> split(std::string str, const char *delimiter);
 
 # endif
