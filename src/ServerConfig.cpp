@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/08 09:59:00 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 15:38:51 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,8 @@ void ServerConfig::loadConfig(const std::string configFile)
 
 	while (getline(file, line))
 	{
-		line = trim(line);
+		line = trim(line, ' ');
+		line = trim(line, ';');
 		if (line.find("server {") != std::string::npos) {
 			server = ServerArgs();
 		}
@@ -146,7 +147,8 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 	location.path = split(str, " ").at(1);
 	while (getline(file, str))
 	{
-		str = trim(str);
+		str = trim(str, ' ');
+		str = trim(str, ';');
 		if (str.find("root") != std::string::npos) {
 			location.root = getRoot(str);
 			std::cout << location.root << "\n";
@@ -169,13 +171,19 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 	return (location);
 }
 
-std::string ServerConfig::trim(std::string &str)
+std::string ServerConfig::trim(std::string &str, const char delimiter)
 {
-	size_t start;
-	size_t end;
-	for (start = 0; start < str.length() && std::isspace(str.at(start)); start++);
+	if (str.length() == 0)
+		return "";
+		
+	size_t start = 0;
+	size_t end = str.length() - 1;
+
+	while (start < str.length() && str[start] == delimiter)
+		start++;
 	
-	for (end = str.length() - 1; end > start && std::isspace(str.at(end)); end--);
+	while ( end > start && str[end] == delimiter)
+		end--;
 	
 	return str.substr(start, end - start + 1);
 }
