@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/08 15:38:51 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 15:40:55 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -121,12 +121,6 @@ std::vector<std::string> ServerConfig::getAllowedMethods(std::string &str)
 {
 	std::vector<std::string> values = split(str, " ");
 	std::vector<std::string> methods(values.begin() + 1, values.end());
-	
-	for (size_t i = 0; i < methods.size(); i++)
-	{
-		std::cout << "Method: " << methods.at(i) << "\n";
-	}
-	
 	
 	return methods;
 }
