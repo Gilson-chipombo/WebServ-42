@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/07 22:12:29 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 09:55:44 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include <iostream>
 # include <vector>
 # include <map>
+# include <list>
 
 class ServerConfig
 {
@@ -47,10 +48,10 @@ class ServerConfig
 		std::string getIndex(std::string &str);
 		std::string getPath(std::string &str);
 		size_t getClientMaxBodySize(std::string &str);
-		int getAutoIndex(std::string &str);
+		bool getAutoIndex(std::string &str);
 		std::vector<std::string> getAllowedMethods(std::string &str);
 		std::map<int, std::string> getErrorPages(std::string &str);
-		std::vector<LocationArgs> getLocations(std::string &str);
+		LocationArgs getLocation(std::ifstream &file, std::string &str);
 		std::string trim(std::string &str);
 		
 	

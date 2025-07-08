@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/08 08:29:37 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 09:59:00 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 
 	while (getline(file, line))
 	{
+		line = trim(line);
 		if (line.find("server {") != std::string::npos) {
 			server = ServerArgs();
 		}
@@ -45,6 +46,12 @@ void ServerConfig::loadConfig(const std::string configFile)
 		else if (line.find("index") != std::string::npos) {
 			server.index = getIndex(line);
 			std::cout << server.index << "\n";
+		}
+		else if (line.find("client_max_body_size") != std::string::npos) {
+			server.clientMaxBodySize = getClientMaxBodySize(line);
+		}
+		else if (line.find("location /") != std::string::npos) {
+			server.locations.push_back(getLocation(file, line));
 		}
 		else if (line.find("}") != std::string::npos) {
 			servers.push_back(server);
@@ -91,20 +98,36 @@ std::string ServerConfig::getPath(std::string &str)
 
 size_t ServerConfig::getClientMaxBodySize(std::string &str)
 {
-	(void)str;
-	return 0;
+	size_t maxValue;
+	std::vector<std::string> temp = split(str, " ");
+	std::vector<std::string> values = split(temp.at(1), "MB");
+	std::stringstream ss(temp.at(0));
+	
+	ss >> maxValue;
+	
+	return maxValue;
 }
 
-int ServerConfig::getAutoIndex(std::string &str)
+bool ServerConfig::getAutoIndex(std::string &str)
 {
-	(void)str;
-	return 0;
+	if (split(str, " ").at(1) == "on")
+		return true;
+
+	return false;
 }
 
 std::vector<std::string> ServerConfig::getAllowedMethods(std::string &str)
 {
-	std::vector<std::string> test = {str};
-	return test;
+	std::vector<std::string> values = split(str, " ");
+	std::vector<std::string> methods(values.begin() + 1, values.end());
+	
+	for (size_t i = 0; i < methods.size(); i++)
+	{
+		std::cout << "Method: " << methods.at(i) << "\n";
+	}
+	
+	
+	return methods;
 }
 
 std::map<int, std::string> ServerConfig::getErrorPages(std::string &str)
@@ -115,14 +138,35 @@ std::map<int, std::string> ServerConfig::getErrorPages(std::string &str)
 	return test;
 }
 
-std::vector<ServerConfig::LocationArgs> ServerConfig::getLocations(std::string &str)
+ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::string &str)
 {
-	(void) str;
-	LocationArgs locations;
+	LocationArgs location;
+	location = LocationArgs();
 	
-	locations = LocationArgs();
-	std::vector<LocationArgs> test = {locations};
-	return (test);
+	location.path = split(str, " ").at(1);
+	while (getline(file, str))
+	{
+		str = trim(str);
+		if (str.find("root") != std::string::npos) {
+			location.root = getRoot(str);
+			std::cout << location.root << "\n";
+		}
+		else if (str.find("index") != std::string::npos) {
+			location.index = getIndex(str);
+			std::cout << location.index << "\n";
+		}
+		else if (str.find("autoindex") != std::string::npos) {
+			location.autoindex = getAutoIndex(str);
+		}
+		else if (str.find("allowed_methods") != std::string::npos) {
+			location.allowedMethods = getAllowedMethods(str);
+		}
+		else if (str.find("}") != std::string::npos) {
+			break;
+		}
+	}
+	
+	return (location);
 }
 
 std::string ServerConfig::trim(std::string &str)
