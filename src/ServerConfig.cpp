@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/08 15:40:55 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 15:42:50 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,19 +34,15 @@ void ServerConfig::loadConfig(const std::string configFile)
 		}
 		else if (line.find("listen") != std::string::npos) {
 			server.port = getPort(line);
-			std::cout << server.port << "\n";
 		}
 		else if (line.find("server_name") != std::string::npos) {
 			server.serverName = getServerName(line);
-			std::cout << server.serverName << "\n";
 		}
 		else if (line.find("root") != std::string::npos) {
 			server.root = getRoot(line);
-			std::cout << server.root << "\n";
 		}
 		else if (line.find("index") != std::string::npos) {
 			server.index = getIndex(line);
-			std::cout << server.index << "\n";
 		}
 		else if (line.find("client_max_body_size") != std::string::npos) {
 			server.clientMaxBodySize = getClientMaxBodySize(line);
@@ -145,11 +141,9 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 		str = trim(str, ';');
 		if (str.find("root") != std::string::npos) {
 			location.root = getRoot(str);
-			std::cout << location.root << "\n";
 		}
 		else if (str.find("index") != std::string::npos) {
 			location.index = getIndex(str);
-			std::cout << location.index << "\n";
 		}
 		else if (str.find("autoindex") != std::string::npos) {
 			location.autoindex = getAutoIndex(str);
