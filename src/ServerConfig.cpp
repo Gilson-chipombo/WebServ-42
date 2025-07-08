@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/08 15:42:50 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 16:10:02 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,9 @@ void ServerConfig::loadConfig(const std::string configFile)
 		}
 		else if (line.find("client_max_body_size") != std::string::npos) {
 			server.clientMaxBodySize = getClientMaxBodySize(line);
+		}
+		else if (line.find("error_page") != std::string::npos) {
+			setErrorPage(line, server.errorPages);
 		}
 		else if (line.find("location /") != std::string::npos) {
 			server.locations.push_back(getLocation(file, line));
@@ -121,12 +124,15 @@ std::vector<std::string> ServerConfig::getAllowedMethods(std::string &str)
 	return methods;
 }
 
-std::map<int, std::string> ServerConfig::getErrorPages(std::string &str)
+void ServerConfig::setErrorPage(std::string &str, std::map<int, std::string> &serverErrorPages)
 {
-	std::map<int, std::string> test = {
-		{404, str}
-	};
-	return test;
+	int errorCode;
+	
+	std::vector<std::string> values = split(str, " ");
+	std::stringstream ss(values[1]);
+	
+	ss >> errorCode;
+	serverErrorPages[errorCode] = values[2];
 }
 
 ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::string &str)

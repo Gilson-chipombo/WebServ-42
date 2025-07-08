@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/08 15:32:42 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/08 15:58:29 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ class ServerConfig
 		size_t getClientMaxBodySize(std::string &str);
 		bool getAutoIndex(std::string &str);
 		std::vector<std::string> getAllowedMethods(std::string &str);
-		std::map<int, std::string> getErrorPages(std::string &str);
+		void setErrorPage(std::string &str, std::map<int, std::string> &serverErrorPages);
 		LocationArgs getLocation(std::ifstream &file, std::string &str);
 		std::string trim(std::string &str, const char delimiter);
 		
