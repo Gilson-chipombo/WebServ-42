@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/08 14:08:07 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/11 06:58:28 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,4 +32,21 @@ std::vector<std::string> split(std::string str, const std::string delimiter)
 		tab.push_back(splitItem);
 		
 	return (tab);
+}
+
+std::string trim(std::string &str, const char delimiter)
+{
+	if (str.length() == 0)
+		return "";
+		
+	size_t start = 0;
+	size_t end = str.length() - 1;
+
+	while (start < str.length() && str[start] == delimiter)
+		start++;
+	
+	while ( end > start && str[end] == delimiter)
+		end--;
+	
+	return str.substr(start, end - start + 1);
 }
