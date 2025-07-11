@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/11 07:27:09 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/11 09:00:51 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -138,9 +138,7 @@ void Server::handleClients()
             {
                 caddr_fd = events[i].data.fd;
                 
-                
                 int r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
-                
                 
                 if (r_bytes < 0) {
                     if (errno != EAGAIN && errno != EWOULDBLOCK) {
@@ -160,8 +158,6 @@ void Server::handleClients()
 
                 //Pasear requisicao HTTP
                 Server::parseHttpRequest(buffer, caddr_fd);
-                
-
 
                 buffer[r_bytes] = '\0';
                 std::string response = generateHttpResponse(200, content);

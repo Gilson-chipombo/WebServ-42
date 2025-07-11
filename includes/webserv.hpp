@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/11 06:59:20 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/11 08:19:15 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,5 +40,6 @@ void parseHttpRequest(std::string buffer_clint);
 std::string generateHttpResponse (int status, const std::string& content);
 std::vector<std::string> split(std::string str, const std::string delimiter);
 std::string trim(std::string &str, const char delimiter);
+std::string getContentType(const std::string& filePath);
 
 # endif

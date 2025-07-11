@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   generateHttpResponse.cpp                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/06/26 20:47:25 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/11 08:59:31 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,28 +25,25 @@ std::string Server::generateHttpResponse (int status, const std::string& content
     std::stringstream  ss;
     std::ifstream file;
     std::stringstream buffer;
+	std::string root = this->config.getServerArgs().root;
+	std::string index = this->config.getServerArgs().index;
+	std::string notFoundPage = this->config.getServerArgs().errorPages.at(404);
         
     (void) content;
-    if (status == 403)
-        file.open("src/defaultErrorPages/forbidden_403.html");
-     else if (status == 404)
-        file.open("src/defaultErrorPages/notfound_404.html");
-    else if (status == 405)
-        file.open("src/defaultErrorPages/methodNotAllowd_405.html");
-     else if (status == 500)
-        file.open("src/defaultErrorPages/internalErrorServer_500.html");
-     else
-        file.open("src/website/site.html");
+	if (path == "/")
+		path = index;
+	file.open(root + path);
     
     if (!file.is_open()){
-        std::cout << "NAO abriu o file";
-        exit(1);
-    }    
-    
-    buffer << file.rdbuf();  
+		status = 404;
+		path = notFoundPage;
+		file.open(path);
+    }
+	buffer << file.rdbuf();
+	file.close();
     
     ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
-    << "Content-Type: "<< "text/html" << "\r\n"
+    << "Content-Type: "<< getContentType(path) << "\r\n"
     << "Content-Length: " << buffer.str().length() << "\r\n"
     << "\r\n"
     << buffer.str();

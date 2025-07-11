@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/11 06:58:28 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/11 08:17:53 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,4 +49,40 @@ std::string trim(std::string &str, const char delimiter)
 		end--;
 	
 	return str.substr(start, end - start + 1);
+}
+
+bool endsWith(const std::string& str, const std::string& suffix)
+{
+	if (str.length() < suffix.length())
+		return false;
+	
+	return str.substr(str.length() - suffix.length()) == suffix;
+}
+
+std::string getContentType(const std::string& filePath)
+{
+	if (endsWith(filePath, ".html")) return "text/html";
+	if (endsWith(filePath, ".css")) return "text/css";
+	if (endsWith(filePath, ".js")) return "application/javascript";
+	if (endsWith(filePath, ".json")) return "application/json";
+	if (endsWith(filePath, ".png")) return "image/png";
+	if (endsWith(filePath, ".jpg")) return "image/jpeg";
+	if (endsWith(filePath, ".jpeg")) return "image/jpeg";
+	if (endsWith(filePath, ".gif")) return "image/gif";
+	if (endsWith(filePath, ".bmp")) return "image/bmp";
+	if (endsWith(filePath, ".ico")) return "image/vnd.microsoft.icon";
+	if (endsWith(filePath, ".svg")) return "image/svg+xml";
+	if (endsWith(filePath, ".wav")) return "audio/wav";
+	if (endsWith(filePath, ".mp4")) return "video/mp4";
+	if (endsWith(filePath, ".mp3")) return "audio/mpeg";
+	if (endsWith(filePath, ".ogg")) return "audio/ogg";
+	if (endsWith(filePath, ".webm")) return "video/webm";
+	if (endsWith(filePath, ".ts")) return "video/mp2t";
+	if (endsWith(filePath, ".mov")) return "video/quicktime";
+	if (endsWith(filePath, ".avi")) return "video/x-msvideo";
+	if (endsWith(filePath, ".wmv")) return "video/x-ms-wmv";
+	if (endsWith(filePath, ".m4a")) return "audio/mp4";
+	if (endsWith(filePath, ".webp")) return "image/webp";
+
+	return "text/plain";
 }
