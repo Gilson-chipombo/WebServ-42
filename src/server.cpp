@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/05 01:39:42 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/11 07:27:09 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,12 @@ std::string content =
             "<div><h1>The WebServer is running!</h1><p>Servidor rodando com sucesso </p></div>"
             "</body></html>";
 
+Server::Server() {
+	this->_port = 0;
+	this->_server_fd = -1;
+	this->_running = false;
+}
+			
 Server::Server(int port) {
     // Aqui futuramente podemos adicionar mais validacoes e lancar excecoes
     if (port < 1024 || port > 65535)
@@ -196,4 +202,12 @@ void Server::handleClients()
 Server::~Server() {
     close(_epoll_fd);
     close(_server_fd);
+}
+
+void Server::loadServer()
+{
+	this->_port = this->config.getServerArgs().port;
+	initSocket();
+	run();
+	handleClients();
 }

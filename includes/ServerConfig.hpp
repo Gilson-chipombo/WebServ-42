@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/11 07:02:32 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/11 07:22:57 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,7 @@ class ServerConfig
 	
 	public:
 		void loadConfig(const std::string configFile);
+		ServerArgs getServerArgs();
 };
 
 # endif
