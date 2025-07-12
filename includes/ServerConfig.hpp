@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/11 07:22:57 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 11:24:34 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@
 
 class ServerConfig
 {
-	private:
+	public:
 		struct LocationArgs {
 			std::string path;
 			std::string root;
@@ -39,7 +39,10 @@ class ServerConfig
 			std::vector<LocationArgs> locations;
 			std::map<int, std::string> errorPages;
 		};
+		void loadConfig(const std::string configFile);
+		std::vector<ServerArgs> getAllServers();
 		
+	private:
 		std::vector<ServerArgs> servers;
 		
 		int getPort(std::string &str);
@@ -53,10 +56,6 @@ class ServerConfig
 		void setErrorPage(std::string &str, std::map<int, std::string> &serverErrorPages);
 		LocationArgs getLocation(std::ifstream &file, std::string &str);
 		
-	
-	public:
-		void loadConfig(const std::string configFile);
-		ServerArgs getServerArgs();
 };
 
 # endif

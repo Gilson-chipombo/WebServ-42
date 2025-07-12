@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/11 08:59:31 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 11:23:34 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,9 +25,9 @@ std::string Server::generateHttpResponse (int status, const std::string& content
     std::stringstream  ss;
     std::ifstream file;
     std::stringstream buffer;
-	std::string root = this->config.getServerArgs().root;
-	std::string index = this->config.getServerArgs().index;
-	std::string notFoundPage = this->config.getServerArgs().errorPages.at(404);
+	std::string root = this->config.root;
+	std::string index = this->config.index;
+	std::string notFoundPage = this->config.errorPages.at(404);
         
     (void) content;
 	if (path == "/")

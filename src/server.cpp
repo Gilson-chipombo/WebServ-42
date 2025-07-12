@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/11 09:00:51 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 13:53:36 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -200,9 +200,13 @@ Server::~Server() {
     close(_server_fd);
 }
 
-void Server::loadServer()
+Server::Server(const ServerConfig::ServerArgs& config)
 {
-	this->_port = this->config.getServerArgs().port;
+	this->config = config;
+	this->_port = config.port;
+	this->_server_fd = -1;
+	this->_running = false;
+
 	initSocket();
 	run();
 	handleClients();

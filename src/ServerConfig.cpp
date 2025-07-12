@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/12 09:50:40 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 11:24:30 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -165,7 +165,7 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 	return (location);
 }
 
-ServerConfig::ServerArgs ServerConfig::getServerArgs()
+std::vector<ServerConfig::ServerArgs> ServerConfig::getAllServers()
 {
-	return this->servers.at(0);
+	return this->servers;
 }

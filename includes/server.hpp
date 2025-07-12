@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/11 07:14:23 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 11:24:05 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,19 +32,19 @@ class Server {
         bool _running;
         std::string method;
         std::string path;
+		ServerConfig::ServerArgs config;
     
         void initSocket();
         void run();
         void handleClients();
+		
     public:
-		ServerConfig config;
         Server();
+        Server(const ServerConfig::ServerArgs& config);
         Server(int port);
         std::string generateHttpResponse (int status, const std::string& content);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         ~Server();
-
-		void loadServer();
 };
 #endif
 
