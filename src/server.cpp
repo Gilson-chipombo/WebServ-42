@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/12 13:53:36 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 16:15:15 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,28 +20,6 @@ std::string content =
             "display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;'>"
             "<div><h1>The WebServer is running!</h1><p>Servidor rodando com sucesso </p></div>"
             "</body></html>";
-
-Server::Server() {
-	this->_port = 0;
-	this->_server_fd = -1;
-	this->_running = false;
-}
-			
-Server::Server(int port) {
-    // Aqui futuramente podemos adicionar mais validacoes e lancar excecoes
-    if (port < 1024 || port > 65535)
-    {
-        std::cerr << "Porta inválida. Use uma porta entre 1024 e 65535." << std::endl;
-        exit(1);
-    }
-    
-    _running = false;
-    this->_port = port;
-    this->_server_fd = -1;
-    initSocket();
-    run();
-    handleClients();
-}
 
 void Server::run()
 {
@@ -206,7 +184,10 @@ Server::Server(const ServerConfig::ServerArgs& config)
 	this->_port = config.port;
 	this->_server_fd = -1;
 	this->_running = false;
+}
 
+void Server::start()
+{
 	initSocket();
 	run();
 	handleClients();
