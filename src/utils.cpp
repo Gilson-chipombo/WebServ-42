@@ -6,15 +6,14 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/11 08:17:53 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 09:52:10 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
 
 # include <iostream>
 # include <vector>
 
-std::vector<std::string> split(std::string str, const std::string delimiter)
+std::vector<std::string> split(const std::string& str, const std::string& delimiter)
 {
 	std::vector<std::string> tab;
 	size_t posStr;
