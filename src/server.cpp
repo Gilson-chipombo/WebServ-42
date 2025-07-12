@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/06/26 20:36:16 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/12 16:15:15 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,22 +21,6 @@ std::string content =
             "<div><h1>The WebServer is running!</h1><p>Servidor rodando com sucesso </p></div>"
             "</body></html>";
 
-Server::Server(int port) {
-    // Aqui futuramente podemos adicionar mais validacoes e lancar excecoes
-    if (port < 1024 || port > 65535)
-    {
-        std::cerr << "Porta inválida. Use uma porta entre 1024 e 65535." << std::endl;
-        exit(1);
-    }
-    
-    _running = false;
-    this->_port = port;
-    this->_server_fd = -1;
-    initSocket();
-    run();
-    handleClients();
-}
-
 void Server::run()
 {
     if (listen(_server_fd, 10) < 0) {
@@ -45,18 +29,6 @@ void Server::run()
     }
     std::cout << WHITE << "Server running on port "<< YELLOW << _port << ER << std::endl;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 void Server::initSocket() {
     
@@ -83,7 +55,6 @@ void Server::initSocket() {
     std::cout << WHITE << "Server initialized on port " << YELLOW <<  _port << ER << std::endl;
 }
 
-
 void Server::handleClients()
 {
     char buffer[BUFFER_SIZE];
@@ -102,71 +73,7 @@ void Server::handleClients()
         std::cerr << "Error adding server to the epoll instance" << std::endl;
         exit(EXIT_FAILURE);
     }
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
+        
     std::cout << WHITE << "Listening..."<< ER << std::endl;
     while (true)
     {
@@ -209,9 +116,7 @@ void Server::handleClients()
             {
                 caddr_fd = events[i].data.fd;
                 
-                
                 int r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
-                
                 
                 if (r_bytes < 0) {
                     if (errno != EAGAIN && errno != EWOULDBLOCK) {
@@ -231,8 +136,6 @@ void Server::handleClients()
 
                 //Pasear requisicao HTTP
                 Server::parseHttpRequest(buffer, caddr_fd);
-                
-
 
                 buffer[r_bytes] = '\0';
                 std::string response = generateHttpResponse(200, content);
@@ -248,72 +151,7 @@ void Server::handleClients()
             } 
             else if (events[i].events & EPOLLOUT) 
             {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                
+          
               /*  caddr_fd = events[i].data.fd;
                 
                 // std::this_thread::sleep_for(std::chrono::seconds(10));
@@ -338,4 +176,19 @@ void Server::handleClients()
 Server::~Server() {
     close(_epoll_fd);
     close(_server_fd);
+}
+
+Server::Server(const ServerConfig::ServerArgs& config)
+{
+	this->config = config;
+	this->_port = config.port;
+	this->_server_fd = -1;
+	this->_running = false;
+}
+
+void Server::start()
+{
+	initSocket();
+	run();
+	handleClients();
 }
