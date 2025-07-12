@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/11 07:25:53 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 09:50:40 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,7 +101,7 @@ size_t ServerConfig::getClientMaxBodySize(std::string &str)
 	size_t maxValue;
 	std::vector<std::string> temp = split(str, " ");
 	std::vector<std::string> values = split(temp.at(1), "MB");
-	std::stringstream ss(temp.at(0));
+	std::stringstream ss(values.at(0));
 	
 	ss >> maxValue;
 	
