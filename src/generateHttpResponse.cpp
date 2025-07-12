@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/12 11:23:34 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 18:03:30 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ std::string Server::generateHttpResponse (int status, const std::string& content
 	file.close();
     
     ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
-    << "Content-Type: "<< getContentType(path) << "\r\n"
+    << "Content-Type: "<< Utils::getContentType(path) << "\r\n"
     << "Content-Length: " << buffer.str().length() << "\r\n"
     << "\r\n"
     << buffer.str();

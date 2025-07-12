@@ -6,15 +6,13 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/12 17:45:40 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 18:04:51 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-# include <iostream>
-# include <vector>
-# include <map>
+# include "../includes/Utils.hpp"
 
-std::vector<std::string> split(const std::string& str, const std::string& delimiter)
+std::vector<std::string> Utils::split(const std::string& str, const std::string& delimiter)
 {
 	std::vector<std::string> tab;
 	size_t posStr;
@@ -34,7 +32,7 @@ std::vector<std::string> split(const std::string& str, const std::string& delimi
 	return (tab);
 }
 
-std::string trim(std::string &str, const char delimiter)
+std::string Utils::trim(const std::string &str, const char delimiter)
 {
 	if (str.length() == 0)
 		return "";
@@ -51,7 +49,7 @@ std::string trim(std::string &str, const char delimiter)
 	return str.substr(start, end - start + 1);
 }
 
-std::string getContentType(const std::string& filePath)
+std::string Utils::getContentType(const std::string& filePath)
 {
 	std::map<std::string, std::string> contentTypes =
 	{

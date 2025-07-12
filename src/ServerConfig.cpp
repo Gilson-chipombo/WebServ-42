@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/12 11:24:30 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 18:02:06 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,8 +27,8 @@ void ServerConfig::loadConfig(const std::string configFile)
 
 	while (getline(file, line))
 	{
-		line = trim(line, ' ');
-		line = trim(line, ';');
+		line = Utils::trim(line, ' ');
+		line = Utils::trim(line, ';');
 		if (line.find("server {") != std::string::npos) {
 			server = ServerArgs();
 		}
@@ -62,7 +62,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 int ServerConfig::getPort(std::string &str)
 {
 	int port;
-	std::vector<std::string> values = split(str, " ");
+	std::vector<std::string> values = Utils::split(str, " ");
 	std::stringstream ss(values.at(1));
 
 	ss >> port;
@@ -72,21 +72,21 @@ int ServerConfig::getPort(std::string &str)
 
 std::string ServerConfig::getServerName(std::string &str)
 {
-	std::vector<std::string> values = split(str, " ");
+	std::vector<std::string> values = Utils::split(str, " ");
 	
 	return values.at(1);
 }
 
 std::string ServerConfig::getRoot(std::string &str)
 {
-	std::vector<std::string> values = split(str, " ");
+	std::vector<std::string> values = Utils::split(str, " ");
 	
 	return values.at(1);
 }
 
 std::string ServerConfig::getIndex(std::string &str)
 {
-	std::vector<std::string> values = split(str, " ");
+	std::vector<std::string> values = Utils::split(str, " ");
 	
 	return values.at(1);
 }
@@ -99,8 +99,8 @@ std::string ServerConfig::getPath(std::string &str)
 size_t ServerConfig::getClientMaxBodySize(std::string &str)
 {
 	size_t maxValue;
-	std::vector<std::string> temp = split(str, " ");
-	std::vector<std::string> values = split(temp.at(1), "MB");
+	std::vector<std::string> temp = Utils::split(str, " ");
+	std::vector<std::string> values = Utils::split(temp.at(1), "MB");
 	std::stringstream ss(values.at(0));
 	
 	ss >> maxValue;
@@ -110,7 +110,7 @@ size_t ServerConfig::getClientMaxBodySize(std::string &str)
 
 bool ServerConfig::getAutoIndex(std::string &str)
 {
-	if (split(str, " ").at(1) == "on")
+	if (Utils::split(str, " ").at(1) == "on")
 		return true;
 
 	return false;
@@ -118,7 +118,7 @@ bool ServerConfig::getAutoIndex(std::string &str)
 
 std::vector<std::string> ServerConfig::getAllowedMethods(std::string &str)
 {
-	std::vector<std::string> values = split(str, " ");
+	std::vector<std::string> values = Utils::split(str, " ");
 	std::vector<std::string> methods(values.begin() + 1, values.end());
 	
 	return methods;
@@ -128,7 +128,7 @@ void ServerConfig::setErrorPage(std::string &str, std::map<int, std::string> &se
 {
 	int errorCode;
 	
-	std::vector<std::string> values = split(str, " ");
+	std::vector<std::string> values = Utils::split(str, " ");
 	std::stringstream ss(values[1]);
 	
 	ss >> errorCode;
@@ -140,11 +140,11 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 	LocationArgs location;
 	location = LocationArgs();
 	
-	location.path = split(str, " ").at(1);
+	location.path = Utils::split(str, " ").at(1);
 	while (getline(file, str))
 	{
-		str = trim(str, ' ');
-		str = trim(str, ';');
+		str = Utils::trim(str, ' ');
+		str = Utils::trim(str, ';');
 		if (str.find("root") != std::string::npos) {
 			location.root = getRoot(str);
 		}

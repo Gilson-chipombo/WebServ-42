@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/12 16:07:12 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/12 18:00:33 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,12 +35,10 @@
 #include <fstream>
 #include <map>
 #include <thread>
+#include "Utils.hpp"
 
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);
 std::string generateHttpResponse (int status, const std::string& content);
-std::vector<std::string> split(const std::string& str, const std::string& delimiter);
-std::string trim(std::string &str, const char delimiter);
-std::string getContentType(const std::string& filePath);
 
 # endif
