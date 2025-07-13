@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/13 07:57:21 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/13 12:53:54 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,7 +58,7 @@ class ServerConfig
 		bool getAutoIndex(std::string &str);
 		std::vector<std::string> getAllowedMethods(std::string &str);
 		void setErrorPage(std::string &str, std::map<int, std::string> &serverErrorPages);
-		LocationArgs getLocation(std::ifstream &file, std::string &str);
+		LocationArgs getLocation(std::ifstream &file, std::string &str, ServerArgs& config);
 		
 };
 

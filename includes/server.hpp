@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/12 16:16:23 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/13 11:34:44 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,6 +45,7 @@ class Server {
         ~Server();
 		
 		void start();
+		ServerConfig::LocationArgs findLocationPath(std::string& path);
 };
 #endif
 

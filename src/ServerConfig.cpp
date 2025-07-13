@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/13 08:36:42 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/13 12:56:28 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,11 @@
 
 ServerConfig::LocationArgs::LocationArgs(): autoindex(false)
 {
+}
+
+void setDefaultRoot(ServerConfig::LocationArgs &loc, const ServerConfig::ServerArgs& config)
+{
+	loc.root = config.root;
 }
 
 ServerConfig::ServerArgs::ServerArgs()
@@ -66,7 +71,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 			setErrorPage(line, server.errorPages);
 		}
 		else if (line.find("location /") != std::string::npos) {
-			server.locations.push_back(getLocation(file, line));
+			server.locations.push_back(getLocation(file, line, server));
 		}
 		else if (line.find("}") != std::string::npos) {
 			servers.push_back(server);
@@ -150,10 +155,11 @@ void ServerConfig::setErrorPage(std::string &str, std::map<int, std::string> &se
 	serverErrorPages[errorCode] = values[2];
 }
 
-ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::string &str)
+ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::string &str, ServerArgs& config)
 {
 	LocationArgs location;
 	location = LocationArgs();
+	setDefaultRoot(location, config);
 	
 	location.path = Utils::split(str, " ").at(1);
 	while (getline(file, str))
