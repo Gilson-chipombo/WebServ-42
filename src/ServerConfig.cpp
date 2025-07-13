@@ -6,12 +6,27 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/12 18:02:06 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/13 08:36:42 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "../includes/webserv.hpp"
 # include <cctype>
+
+ServerConfig::LocationArgs::LocationArgs(): autoindex(false)
+{
+}
+
+ServerConfig::ServerArgs::ServerArgs()
+{
+	std::map<int, std::string> defaultErrorPages = {
+		{404, "/home/ansebast/Documents/commomcore/webserv/src/defaultErrorPages/notfound_404.html"},
+		{403, "/home/ansebast/Documents/commomcore/webserv/src/defaultErrorPages/forbidden_403.html"},
+		{500, "/home/ansebast/Documents/commomcore/webserv/src/defaultErrorPages/internalErrorServer_500.html"},
+		{405, "/home/ansebast/Documents/commomcore/webserv/src/defaultErrorPages/methodNotAllowd_405.html"}
+	};
+	this->errorPages = defaultErrorPages;
+}
 
 void ServerConfig::loadConfig(const std::string configFile)
 {
