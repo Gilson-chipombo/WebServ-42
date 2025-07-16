@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   generateHttpResponse.cpp                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/12 18:03:30 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/16 17:58:34 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,6 +45,7 @@ std::string Server::generateHttpResponse (int status, const std::string& content
     ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
     << "Content-Type: "<< Utils::getContentType(path) << "\r\n"
     << "Content-Length: " << buffer.str().length() << "\r\n"
+    << "Host: webserver.com" << "\r\n"
     << "\r\n"
     << buffer.str();
     
