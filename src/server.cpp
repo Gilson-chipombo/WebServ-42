@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/16 16:36:37 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/16 17:31:08 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -146,7 +146,7 @@ void Server::handleClients()
                     shutdown(caddr_fd, SHUT_RDWR);
                     close(caddr_fd);
                 }
-                // close(caddr_fd);   
+                close(caddr_fd);   
                 std::memset(buffer, 0, sizeof(buffer));
             } 
             else if (events[i].events & EPOLLOUT) 
