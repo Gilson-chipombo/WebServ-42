@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/16 12:07:56 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/16 13:10:42 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,10 +53,12 @@ std::string Server::generateHttpResponse (int status, const std::string& content
     
 	
 	if (path == route.path)
-		path = route.index;
+		path = "/" + route.index;
 	
 	int requestPos = path.find(route.path) + route.path.length();
 	std::string finalPath = route.root + path.substr(requestPos);
+
+	Utils::print("Finalpath: ", finalPath);
 	file.open(finalPath);
     
     if (!file.is_open()){
