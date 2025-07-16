@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/13 12:40:54 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/16 12:07:56 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,16 +48,15 @@ std::string Server::generateHttpResponse (int status, const std::string& content
     std::stringstream  ss;
     std::ifstream file;
     std::stringstream buffer;
-	std::string root = this->config.root;
-	std::string index = this->config.index;
 	std::string notFoundPage = this->config.errorPages.at(404);
 	ServerConfig::LocationArgs route = findLocationPath(path);
     
+	
+	if (path == route.path)
+		path = route.index;
+	
 	int requestPos = path.find(route.path) + route.path.length();
 	std::string finalPath = route.root + path.substr(requestPos);
-	
-	if (path == "/")
-		path = index;
 	file.open(finalPath);
     
     if (!file.is_open()){
