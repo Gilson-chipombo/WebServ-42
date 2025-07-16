@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/12 16:16:23 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/16 13:30:40 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,9 +30,13 @@ class Server {
         int _epoll_fd;
         int nfds;
         bool _running;
+        
+        std::string protocol;
         std::string method;
         std::string path;
-		ServerConfig::ServerArgs config;
+        std::string body;
+		std::map<std::string, std::string> headers;
+        ServerConfig::ServerArgs config;
     
         void initSocket();
         void run();
@@ -43,6 +47,7 @@ class Server {
         std::string generateHttpResponse (int status, const std::string& content);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         ~Server();
+        void parseMultipartFormData(const std::string& body, const std::string& boundary);
 		
 		void start();
 };

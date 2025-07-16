@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/12 16:15:15 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/16 16:36:37 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,7 @@ void Server::initSocket() {
 
 void Server::handleClients()
 {
-    char buffer[BUFFER_SIZE];
+    char buffer[BUFFER_SIZE * 2];
 
     _epoll_fd = epoll_create(1);
     if (_epoll_fd == -1) {
@@ -146,7 +146,7 @@ void Server::handleClients()
                     shutdown(caddr_fd, SHUT_RDWR);
                     close(caddr_fd);
                 }
-                 close(caddr_fd);   
+                // close(caddr_fd);   
                 std::memset(buffer, 0, sizeof(buffer));
             } 
             else if (events[i].events & EPOLLOUT) 
