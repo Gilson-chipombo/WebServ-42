@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/12 18:00:33 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/17 18:49:23 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,7 @@
 #include <sys/socket.h>
 #include <errno.h>
 #include <vector>
+#include <algorithm>
 #include <poll.h>
 #include <sys/epoll.h>
 #include "server.hpp"

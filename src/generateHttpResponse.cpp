@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/16 13:10:42 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/17 23:25:20 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,10 @@ ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 	std::vector<ServerConfig::LocationArgs> locs = this->config.locations;
 	ServerConfig::LocationArgs standard = ServerConfig::LocationArgs();
 	
+	std::sort(locs.begin(), locs.end(), [](const ServerConfig::LocationArgs& locA, const ServerConfig::LocationArgs& locB) {
+		return locA.path.size() > locB.path.size();
+	});
+	
 	size_t i = 0;
 	while (i < locs.size()) {
 		std::string locPath = locs.at(i).path;
@@ -42,38 +46,51 @@ ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 	return standard;
 }
 
+std::string Server::serveFile(std::string& filename, int& status)
+{
+	std::ifstream file;
+	std::string notFoundPage = this->config.errorPages.at(404);
+	std::stringstream buffer;
+	std::stringstream ss;
+
+	file.open(filename);
+	if (!file.is_open()) {
+		status = 404;
+		filename = notFoundPage;
+		file.open(filename);
+	}
+	
+	buffer << file.rdbuf();
+	file.close();
+	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
+	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
+	<< "Content-Lenght: " << buffer.str().length() << "\r\n"
+	<< "\r\n"
+	<< buffer.str();
+
+	return ss.str();
+	
+}
+
 std::string Server::generateHttpResponse (int status, const std::string& content)
 {
     (void) content;
-    std::stringstream  ss;
     std::ifstream file;
-    std::stringstream buffer;
 	std::string notFoundPage = this->config.errorPages.at(404);
 	ServerConfig::LocationArgs route = findLocationPath(path);
     
-	
-	if (path == route.path)
-		path = "/" + route.index;
-	
 	int requestPos = path.find(route.path) + route.path.length();
-	std::string finalPath = route.root + path.substr(requestPos);
-
-	Utils::print("Finalpath: ", finalPath);
-	file.open(finalPath);
-    
-    if (!file.is_open()){
-		status = 404;
-		path = notFoundPage;
-		file.open(path);
-    }
-	buffer << file.rdbuf();
-	file.close();
-    
-    ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
-    << "Content-Type: "<< Utils::getContentType(path) << "\r\n"
-    << "Content-Length: " << buffer.str().length() << "\r\n"
-    << "\r\n"
-    << buffer.str();
-    
-    return ss.str();
+	std::string request = path.substr(requestPos);
+	std::string dirFileRequest = route.root + "/" + request;
+	
+	if (path == route.path) {
+		std::string indexFile = route.root + "/" + route.index;
+		if (Utils::fileExists(indexFile.c_str())) {
+			path = indexFile;
+		}
+	} else {
+		path = dirFileRequest;
+	}
+	
+    return serveFile(path, status);
 }

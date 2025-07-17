@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/16 13:06:52 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/17 22:00:58 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,8 @@
 # include <iostream>
 # include <vector>
 # include <map>
+# include <sys/stat.h>
+# include <unistd.h>
 
 namespace Utils
 {
@@ -27,6 +29,8 @@ namespace Utils
 	{
 		std::cout << description << value << std::endl;
 	}
+	int checkTypePath(const std::string& path);
+	int fileExists(const char *filename);
 }
 
 # endif
