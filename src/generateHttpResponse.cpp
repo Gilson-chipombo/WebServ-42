@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/18 13:31:04 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 14:00:24 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,9 @@ ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 {
 	std::vector<ServerConfig::LocationArgs> locs = this->config.locations;
 	ServerConfig::LocationArgs standard = ServerConfig::LocationArgs();
+	standard.root = this->config.root;
+	standard.index = this->config.index;
+	standard.path = "/";
 	
 	size_t i = 0;
 	while (i < locs.size()) {
@@ -77,7 +80,6 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	std::stringstream buffer;
 	DIR *d;
 	struct dirent *dir;
-
 	
 	d = opendir(dirPath.c_str());
 	buffer << "<html>"
@@ -106,36 +108,23 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 std::string Server::generateHttpResponse (int status, const std::string& content)
 {
     (void) content;
-    std::ifstream file;
 	ServerConfig::LocationArgs route = findLocationPath(path);
     
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);
-	
-	std::string dirFileRequest = route.root;
-	if (request[0] != '/')
-		dirFileRequest +=  "/" + request;
-	else
-		dirFileRequest += request;
-		
+	std::string dirFileRequest = route.root + "/" + request;
 	
 	if (path == route.path) {
 		std::string indexFile = route.root + "/" + route.index;
 		if (Utils::checkTypePath(indexFile) == 1) {
 			return serveFile(indexFile, status);
-		} else {
-			if (route.autoindex == true)
-				return serveAutoIndexPage(dirFileRequest, status);
-			else
-				return serveFile(this->config.errorPages.at(403), 403);
 		}
-	} else {
-		if (Utils::checkTypePath(dirFileRequest) == 0){
-			if (route.autoindex == true)
-				return serveAutoIndexPage(dirFileRequest, status);
-			else
-				return serveFile(this->config.errorPages.at(403), 403);
-		}
+	}
+	
+	if (Utils::checkTypePath(dirFileRequest) == 0){
+		if (route.autoindex)
+			return serveAutoIndexPage(dirFileRequest, status);
+		return serveFile(this->config.errorPages[403], 403);
 	}
 	
 	return serveFile(dirFileRequest, status);
