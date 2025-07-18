@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/18 13:27:25 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 15:59:23 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,14 +25,18 @@ class Server {
         struct sockaddr_in saddr;
         struct epoll_event events[MAX_EVENTS];
         std::vector<int> _client_fds;
-        int _port;
-        int _server_fd;
-        int _epoll_fd;
+        int port;
+        int server_fd;
+        int epoll_fd;
         int nfds;
-        bool _running;
+        bool running;
+        
+        std::string protocol;
         std::string method;
         std::string path;
-		ServerConfig::ServerArgs config;
+        std::string body;
+		std::map<std::string, std::string> headers;
+        ServerConfig::ServerArgs config;
     
         void initSocket();
         void run();
@@ -43,11 +47,12 @@ class Server {
         std::string generateHttpResponse (int status, const std::string& content);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         ~Server();
-		
+        void parseMultipartFormData(const std::string& body, const std::string& boundary);
 		void start();
 		ServerConfig::LocationArgs findLocationPath(std::string& path);
 		std::string serveFile(std::string& filename, int status);
 		std::string serveAutoIndexPage(std::string& dir, int status);
+        bool isFullRequest(const std::string &requestBuffer);
 };
 #endif
 

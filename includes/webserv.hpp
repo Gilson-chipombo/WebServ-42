@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/17 23:48:15 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 16:00:27 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,7 @@
 #include <vector>
 #include <algorithm>
 #include <poll.h>
+#include <string>
 #include <sys/epoll.h>
 #include "server.hpp"
 #include "ServerConfig.hpp"
