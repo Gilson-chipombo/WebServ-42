@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/17 23:20:56 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 16:05:06 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,7 +90,6 @@ int Utils::checkTypePath(const std::string& path)
 {
 	struct stat pathInfo;
 	if (stat(path.c_str(), &pathInfo) != 0) {
-		std::cerr << "Erro ao verificar path" << std::endl;
 		return -1;
 	}
 
