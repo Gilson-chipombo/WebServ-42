@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/17 18:44:18 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/18 17:16:10 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,7 @@ void Server::initSocket() {
 
 bool Server::isFullRequest(const std::string &requestBuffer)
 {
-    std::cout << "entreiiiii" << std::endl;
+    // std::cout << "entreiiiii" << std::endl;
     size_t header_end = requestBuffer.find("\r\n\r\n");
     if (header_end == std::string::npos) return false;
 
@@ -94,7 +94,7 @@ void Server::handleClients()
         if (nfds == 0) { std::cout << "No events to handle, continuing..." << std::endl; continue;}
         for (int i = 0; i < nfds; i++)
         {
-            int caddr_fd;
+            int caddr_fd = -1;
             if (events[i].data.fd == server_fd) 
             {
                 int client_fd;

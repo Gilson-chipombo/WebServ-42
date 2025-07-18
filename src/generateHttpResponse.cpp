@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/18 16:02:24 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 17:12:48 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,6 @@ std::string Server::serveFile(std::string& filename, int status)
 	if (!file.is_open()) {
 		return serveFile(this->config.errorPages.at(404), 404);
 	}
-	Utils::print("filename: ", filename);
 	buffer << file.rdbuf();
 	file.close();
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
