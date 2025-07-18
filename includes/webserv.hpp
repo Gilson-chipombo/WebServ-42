@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/17 18:49:23 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/17 23:48:15 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,8 @@
 #include <map>
 #include <thread>
 #include "Utils.hpp"
+#include <dirent.h>
+
 
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);

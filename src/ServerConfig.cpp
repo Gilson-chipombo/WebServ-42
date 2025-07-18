@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/16 12:03:21 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 00:35:15 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -175,13 +175,11 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 		if (str.find("root") != std::string::npos) {
 			location.root = getRoot(str);
 		}
-		else if (str.find("index") != std::string::npos) {
-			location.index = getIndex(str);
-			if (location.index.empty())
-				location.index = config.index;
-		}
 		else if (str.find("autoindex") != std::string::npos) {
 			location.autoindex = getAutoIndex(str);
+		}
+		else if (str.find("index") != std::string::npos) {
+			location.index = getIndex(str);
 		}
 		else if (str.find("allowed_methods") != std::string::npos) {
 			location.allowedMethods = getAllowedMethods(str);

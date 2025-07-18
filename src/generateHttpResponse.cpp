@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/17 23:25:20 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 01:10:49 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ std::string Server::serveFile(std::string& filename, int& status)
 		filename = notFoundPage;
 		file.open(filename);
 	}
-	
+	Utils::print("filename: ", filename);
 	buffer << file.rdbuf();
 	file.close();
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
@@ -72,11 +72,42 @@ std::string Server::serveFile(std::string& filename, int& status)
 	
 }
 
+std::string Server::serveAutoIndexPage(std::string& dirPath, int& status)
+{
+	std::stringstream ss;
+	std::stringstream buffer;
+	DIR *d;
+	struct dirent *dir;
+
+	
+	d = opendir(dirPath.c_str());
+	buffer << "<html>"
+	<< "<head><title>Index of " << path << "/</title></head>"
+	<< "<body>"
+	<< "<h1>Index of " << path << "</h1>"
+	<< "<ul>";
+	while ((dir = readdir(d)) != NULL){
+		std::string name = dir->d_name;
+		if (name == "." || name == "..")
+			continue;
+		buffer << "<li><a href=\"" << path << "/" << name << "\">" << name << "</a></li>";
+	}
+	buffer << "</ul></body></html>";
+	
+	closedir(d);
+	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
+	<< "Content-Type: text/html\r\n"
+	<< "Content-Lenght: " << buffer.str().length() << "\r\n"
+	<< "\r\n"
+	<< buffer.str();
+	
+	return ss.str();
+}
+
 std::string Server::generateHttpResponse (int status, const std::string& content)
 {
     (void) content;
     std::ifstream file;
-	std::string notFoundPage = this->config.errorPages.at(404);
 	ServerConfig::LocationArgs route = findLocationPath(path);
     
 	int requestPos = path.find(route.path) + route.path.length();
@@ -85,12 +116,17 @@ std::string Server::generateHttpResponse (int status, const std::string& content
 	
 	if (path == route.path) {
 		std::string indexFile = route.root + "/" + route.index;
-		if (Utils::fileExists(indexFile.c_str())) {
+		if (Utils::checkTypePath(indexFile) == 1) {
 			path = indexFile;
+		} else {
+			if (route.autoindex == true)
+				return serveAutoIndexPage(dirFileRequest, status);
+			else
+				path = this->config.errorPages.at(403);
 		}
 	} else {
 		path = dirFileRequest;
 	}
-	
+	Utils::print("path: ", path);
     return serveFile(path, status);
 }
