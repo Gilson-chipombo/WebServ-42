@@ -3,15 +3,35 @@
 /*                                                        :::      ::::::::   */
 /*   ServerConfig.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/14 15:05:35 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/18 16:02:44 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "../includes/webserv.hpp"
 # include <cctype>
+
+ServerConfig::LocationArgs::LocationArgs(): autoindex(false)
+{
+}
+
+void setDefaultRoot(ServerConfig::LocationArgs &loc, const ServerConfig::ServerArgs& config)
+{
+	loc.root = config.root;
+}
+
+ServerConfig::ServerArgs::ServerArgs()
+{
+	std::map<int, std::string> defaultErrorPages = {
+		{404, "/home/ansebast/Documents/commomcore/webserv/src/defaultErrorPages/notfound_404.html"},
+		{403, "/home/ansebast/Documents/commomcore/webserv/src/defaultErrorPages/forbidden_403.html"},
+		{500, "/home/ansebast/Documents/commomcore/webserv/src/defaultErrorPages/internalErrorServer_500.html"},
+		{405, "/home/ansebast/Documents/commomcore/webserv/src/defaultErrorPages/methodNotAllowd_405.html"}
+	};
+	this->errorPages = defaultErrorPages;
+}
 
 void ServerConfig::loadConfig(const std::string configFile)
 {
@@ -29,6 +49,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 	{
 		line = Utils::trim(line, ' ');
 		line = Utils::trim(line, ';');
+		line = Utils::trim(line, '\t');
 		if (line.find("server {") != std::string::npos) {
 			server = ServerArgs();
 		}
@@ -51,7 +72,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 			setErrorPage(line, server.errorPages);
 		}
 		else if (line.find("location /") != std::string::npos) {
-			server.locations.push_back(getLocation(file, line));
+			server.locations.push_back(getLocation(file, line, server));
 		}
 		else if (line.find("}") != std::string::npos) {
 			servers.push_back(server);
@@ -86,9 +107,13 @@ std::string ServerConfig::getRoot(std::string &str)
 
 std::string ServerConfig::getIndex(std::string &str)
 {
+	std::string index;
 	std::vector<std::string> values = Utils::split(str, " ");
 	
-	return values.at(1);
+	if (values.at(0) == "index")
+		index = values.at(1);
+	
+	return index;
 }
 
 std::string ServerConfig::getPath(std::string &str)
@@ -135,24 +160,26 @@ void ServerConfig::setErrorPage(std::string &str, std::map<int, std::string> &se
 	serverErrorPages[errorCode] = values[2];
 }
 
-ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::string &str)
+ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::string &str, ServerArgs& config)
 {
 	LocationArgs location;
 	location = LocationArgs();
+	setDefaultRoot(location, config);
 	
 	location.path = Utils::split(str, " ").at(1);
 	while (getline(file, str))
 	{
 		str = Utils::trim(str, ' ');
 		str = Utils::trim(str, ';');
+		str = Utils::trim(str, '\t');
 		if (str.find("root") != std::string::npos) {
 			location.root = getRoot(str);
 		}
-		else if (str.find("index") != std::string::npos) {
-			location.index = getIndex(str);
-		}
 		else if (str.find("autoindex") != std::string::npos) {
 			location.autoindex = getAutoIndex(str);
+		}
+		else if (str.find("index") != std::string::npos) {
+			location.index = getIndex(str);
 		}
 		else if (str.find("allowed_methods") != std::string::npos) {
 			location.allowedMethods = getAllowedMethods(str);

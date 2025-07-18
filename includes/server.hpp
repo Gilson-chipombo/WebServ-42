@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/17 17:27:54 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/18 15:59:23 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,9 @@ class Server {
         ~Server();
         void parseMultipartFormData(const std::string& body, const std::string& boundary);
 		void start();
+		ServerConfig::LocationArgs findLocationPath(std::string& path);
+		std::string serveFile(std::string& filename, int status);
+		std::string serveAutoIndexPage(std::string& dir, int status);
         bool isFullRequest(const std::string &requestBuffer);
 };
 #endif

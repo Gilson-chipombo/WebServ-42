@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/16 09:44:44 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/18 16:00:27 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,7 @@
 #include <sys/socket.h>
 #include <errno.h>
 #include <vector>
+#include <algorithm>
 #include <poll.h>
 #include <string>
 #include <sys/epoll.h>
@@ -37,6 +38,8 @@
 #include <map>
 #include <thread>
 #include "Utils.hpp"
+#include <dirent.h>
+
 
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);
