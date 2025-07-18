@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/18 17:47:58 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 17:56:56 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,10 @@ void ServerConfig::loadConfig(const std::string configFile)
 		line = Utils::trim(line, ' ');
 		line = Utils::trim(line, ';');
 		line = Utils::trim(line, '\t');
+		if (line.compare(0, 1, "#") == 0) {
+			continue;
+		}
+		Utils::print("Line: ", line);
 		if (line.find("server {") != std::string::npos) {
 			server = ServerArgs();
 		}
@@ -172,6 +176,10 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 		str = Utils::trim(str, ' ');
 		str = Utils::trim(str, ';');
 		str = Utils::trim(str, '\t');
+		if (str.compare(0, 1, "#") == 0) {
+			continue;
+		}
+		Utils::print("Location Line: ", str);
 		if (str.find("root") != std::string::npos) {
 			location.root = getRoot(str);
 		}
