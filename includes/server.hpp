@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/16 18:00:44 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/17 17:27:54 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,11 +25,11 @@ class Server {
         struct sockaddr_in saddr;
         struct epoll_event events[MAX_EVENTS];
         std::vector<int> _client_fds;
-        int _port;
-        int _server_fd;
-        int _epoll_fd;
+        int port;
+        int server_fd;
+        int epoll_fd;
         int nfds;
-        bool _running;
+        bool running;
         
         std::string protocol;
         std::string method;
@@ -48,8 +48,8 @@ class Server {
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         ~Server();
         void parseMultipartFormData(const std::string& body, const std::string& boundary);
-		
 		void start();
+        bool isFullRequest(const std::string &requestBuffer);
 };
 #endif
 
