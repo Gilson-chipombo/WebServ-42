@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/12 16:12:55 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 13:22:15 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,6 @@ int	main(int ac, char **av)
 	std::vector<Server*> runningServers;
 	std::vector<std::thread> threads;
 	
-	std::cout << "Number Serves: " << servers.size() << std::endl;
 
 	for (size_t i = 0; i < servers.size(); i++){
 		Server *server = new Server(servers[i]);
