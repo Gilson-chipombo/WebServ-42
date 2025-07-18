@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/18 14:00:24 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 15:52:50 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ std::string Server::serveFile(std::string& filename, int status)
 	file.close();
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
 	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
-	<< "Content-Lenght: " << buffer.str().length() << "\r\n"
+	<< "Content-Length: " << buffer.str().length() << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -82,6 +82,9 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	struct dirent *dir;
 	
 	d = opendir(dirPath.c_str());
+	if (!d) {
+		return serveFile(this->config.errorPages[404], 404);
+	}
 	buffer << "<html>"
 	<< "<head><title>Index of " << path << "/</title></head>"
 	<< "<body>"
@@ -98,7 +101,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
 	<< "Content-Type: text/html\r\n"
-	<< "Content-Lenght: " << buffer.str().length() << "\r\n"
+	<< "Content-Length: " << buffer.str().length() << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
 	
