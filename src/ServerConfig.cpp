@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/18 17:56:56 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 18:02:20 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,6 @@ void ServerConfig::loadConfig(const std::string configFile)
 		if (line.compare(0, 1, "#") == 0) {
 			continue;
 		}
-		Utils::print("Line: ", line);
 		if (line.find("server {") != std::string::npos) {
 			server = ServerArgs();
 		}
@@ -88,7 +87,7 @@ int ServerConfig::getPort(std::string &str)
 {
 	int port;
 	std::vector<std::string> values = Utils::split(str, " ");
-	std::stringstream ss(values.at(1));
+	std::stringstream ss(values[1]);
 
 	ss >> port;
 
@@ -99,14 +98,14 @@ std::string ServerConfig::getServerName(std::string &str)
 {
 	std::vector<std::string> values = Utils::split(str, " ");
 	
-	return values.at(1);
+	return values[1];
 }
 
 std::string ServerConfig::getRoot(std::string &str)
 {
 	std::vector<std::string> values = Utils::split(str, " ");
 	
-	return values.at(1);
+	return values[1];
 }
 
 std::string ServerConfig::getIndex(std::string &str)
@@ -114,8 +113,8 @@ std::string ServerConfig::getIndex(std::string &str)
 	std::string index;
 	std::vector<std::string> values = Utils::split(str, " ");
 	
-	if (values.at(0) == "index")
-		index = values.at(1);
+	if (values[0] == "index")
+		index = values[1];
 	
 	return index;
 }
@@ -129,8 +128,8 @@ size_t ServerConfig::getClientMaxBodySize(std::string &str)
 {
 	size_t maxValue;
 	std::vector<std::string> temp = Utils::split(str, " ");
-	std::vector<std::string> values = Utils::split(temp.at(1), "MB");
-	std::stringstream ss(values.at(0));
+	std::vector<std::string> values = Utils::split(temp[1], "MB");
+	std::stringstream ss(values[0]);
 	
 	ss >> maxValue;
 	
@@ -139,7 +138,7 @@ size_t ServerConfig::getClientMaxBodySize(std::string &str)
 
 bool ServerConfig::getAutoIndex(std::string &str)
 {
-	if (Utils::split(str, " ").at(1) == "on")
+	if (Utils::split(str, " ")[1] == "on")
 		return true;
 
 	return false;
@@ -170,7 +169,7 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 	location = LocationArgs();
 	setDefaultRoot(location, config);
 	
-	location.path = Utils::split(str, " ").at(1);
+	location.path = Utils::split(str, " ")[1];
 	while (getline(file, str))
 	{
 		str = Utils::trim(str, ' ');
@@ -179,7 +178,6 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 		if (str.compare(0, 1, "#") == 0) {
 			continue;
 		}
-		Utils::print("Location Line: ", str);
 		if (str.find("root") != std::string::npos) {
 			location.root = getRoot(str);
 		}
