@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 09:21:18 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 11:04:31 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,36 +47,44 @@ void ServerConfig::loadConfig(const std::string configFile)
 
 	while (getline(file, line))
 	{
-		line = Utils::trim(line, " ;\t");
-		if (line.compare(0, 1, "#") == 0) {
+		line = Utils::trim(line, " \t\n");
+		if (line.compare(0, 1, "#") == 0 || line.empty()) {
 			continue;
 		}
-		if (line.find("server {") != std::string::npos) {
-			server = ServerArgs();
-		}
-		else if (line.find("listen") != std::string::npos) {
-			server.port = getPort(line);
-		}
-		else if (line.find("server_name") != std::string::npos) {
-			server.serverName = getServerName(line);
-		}
-		else if (line.find("root") != std::string::npos) {
-			server.root = getRoot(line);
-		}
-		else if (line.find("index") != std::string::npos) {
-			server.index = getIndex(line);
-		}
-		else if (line.find("client_max_body_size") != std::string::npos) {
-			server.clientMaxBodySize = getClientMaxBodySize(line);
-		}
-		else if (line.find("error_page") != std::string::npos) {
-			setErrorPage(line, server.errorPages);
-		}
-		else if (line.find("location /") != std::string::npos) {
-			server.locations.push_back(getLocation(file, line, server));
-		}
-		else if (line.find("}") != std::string::npos) {
-			servers.push_back(server);
+		if (!parseServerLine(line))
+			return;
+		server = ServerArgs();
+		while (getline(file, line))
+		{
+			line = Utils::trim(line, " \t\n");
+			
+			if (line.compare(0, 1, "#") == 0 || line.empty()) {
+				continue;
+			}
+			if (line.find("listen") != std::string::npos) {
+				server.port = getPort(line);
+			}
+			else if (line.find("server_name") != std::string::npos) {
+				server.serverName = getServerName(line);
+			}
+			else if (line.find("root") != std::string::npos) {
+				server.root = getRoot(line);
+			}
+			else if (line.find("index") != std::string::npos) {
+				server.index = getIndex(line);
+			}
+			else if (line.find("client_max_body_size") != std::string::npos) {
+				server.clientMaxBodySize = getClientMaxBodySize(line);
+			}
+			else if (line.find("error_page") != std::string::npos) {
+				setErrorPage(line, server.errorPages);
+			}
+			else if (line.find("location /") != std::string::npos) {
+				server.locations.push_back(getLocation(file, line, server));
+			}
+			else if (line.find("}") != std::string::npos) {
+				servers.push_back(server);
+			}
 		}
 	}
 }
@@ -170,7 +178,7 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 	location.path = Utils::split(str, " ")[1];
 	while (getline(file, str))
 	{
-		str = Utils::trim(str, " ;\t");
+		str = Utils::trim(str, " \t\n");
 		if (str.compare(0, 1, "#") == 0) {
 			continue;
 		}
