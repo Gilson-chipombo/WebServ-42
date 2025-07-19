@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 19:06:32 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 19:37:02 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,6 +80,30 @@ bool parseServerNameLine(std::string &line, ServerConfig::ServerArgs& server)
 		return false;
 	}
 	server.serverName = value;
+	
+	return true;
+}
+
+bool parseRootLine(std::string &line, ServerConfig::ServerArgs& server)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string key;
+	std::string value;
+	std::string semicolon;
+	
+	ss >> key;
+	if (key != "root") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (Utils::checkTypePath(value) != 0 || !Utils::isValidPath(value.c_str()) || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	server.root = value;
 	
 	return true;
 }

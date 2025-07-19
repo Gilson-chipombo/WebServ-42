@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 15:49:28 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 19:37:59 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,6 +108,17 @@ int Utils::checkTypePath(const std::string& path)
 int Utils::fileExists(const char *filename)
 {
 	return access(filename, F_OK) != -1;
+}
+
+bool Utils::isValidPath(const char *path)
+{
+	DIR *dir = opendir(path);
+	
+	if (!dir)
+		return false;
+	
+	closedir(dir);
+	return true;
 }
 
 void Utils::removeCharEnd(std::string &str, const char value)
