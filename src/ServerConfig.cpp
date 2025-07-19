@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 11:04:31 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 11:32:25 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,12 +57,12 @@ void ServerConfig::loadConfig(const std::string configFile)
 		while (getline(file, line))
 		{
 			line = Utils::trim(line, " \t\n");
-			
 			if (line.compare(0, 1, "#") == 0 || line.empty()) {
 				continue;
 			}
 			if (line.find("listen") != std::string::npos) {
-				server.port = getPort(line);
+				if (!parsePortLine(line, server))
+					return;
 			}
 			else if (line.find("server_name") != std::string::npos) {
 				server.serverName = getServerName(line);
