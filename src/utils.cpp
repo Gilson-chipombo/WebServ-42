@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 09:23:32 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 15:49:28 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,4 +108,27 @@ int Utils::checkTypePath(const std::string& path)
 int Utils::fileExists(const char *filename)
 {
 	return access(filename, F_OK) != -1;
+}
+
+void Utils::removeCharEnd(std::string &str, const char value)
+{
+	if (str.empty())
+		return;
+	size_t len = str.length();
+	if (str[len - 1] == value){
+		str.erase(len - 1);
+	}
+}
+
+bool Utils::isWord(const std::string &str)
+{
+	size_t i = 0;
+	
+	while (i < str.length()) {
+		if (!std::isalpha(str[i]))
+			return false;
+		i++;
+	}
+	
+	return true;
 }

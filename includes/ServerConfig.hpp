@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 11:33:47 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 15:33:18 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,4 +64,5 @@ class ServerConfig
 
 bool parseServerLine(const std::string& line);
 bool parsePortLine(const std::string& line, ServerConfig::ServerArgs& server);
+bool parseServerNameLine(std::string &line, ServerConfig::ServerArgs& server);
 # endif

@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 11:34:19 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 19:06:32 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,5 +58,28 @@ bool parsePortLine(const std::string& line, ServerConfig::ServerArgs& server)
 	}
 
 	server.port = port;
+	return true;
+}
+
+bool parseServerNameLine(std::string &line, ServerConfig::ServerArgs& server)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string key;
+	std::string value;
+	
+	ss >> key;
+	if (key != "server_name") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (!Utils::isWord(value) || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	server.serverName = value;
+	
 	return true;
 }

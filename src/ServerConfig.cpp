@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 11:32:25 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 14:23:55 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,8 @@ void ServerConfig::loadConfig(const std::string configFile)
 					return;
 			}
 			else if (line.find("server_name") != std::string::npos) {
-				server.serverName = getServerName(line);
+				if (!parseServerNameLine(line, server))
+					return;
 			}
 			else if (line.find("root") != std::string::npos) {
 				server.root = getRoot(line);

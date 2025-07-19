@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 09:23:13 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 15:49:26 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,8 @@ namespace Utils
 	}
 	int checkTypePath(const std::string& path);
 	int fileExists(const char *filename);
+	void removeCharEnd(std::string &str, const char value);
+	bool isWord(const std::string &str);
 }
 
 # endif
