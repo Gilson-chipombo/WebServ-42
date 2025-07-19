@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/18 16:05:06 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 09:23:32 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ std::vector<std::string> Utils::split(const std::string& str, const std::string&
 	return (tab);
 }
 
-std::string Utils::trim(const std::string &str, const char delimiter)
+std::string Utils::trim(const std::string& str, const std::string& delimiters)
 {
 	if (str.length() == 0)
 		return "";
@@ -40,11 +40,15 @@ std::string Utils::trim(const std::string &str, const char delimiter)
 	size_t start = 0;
 	size_t end = str.length() - 1;
 
-	while (start < str.length() && str[start] == delimiter)
-		start++;
+	for (size_t i = 0; i < delimiters.length(); i++) {
+		while (start < str.length() && str[start] == delimiters[i])
+			start++;
+	}
 	
-	while ( end > start && str[end] == delimiter)
-		end--;
+	for (size_t i = 0; i < delimiters.length(); i++) {
+		while (end > start && str[end] == delimiters[i])
+			end--;
+	}
 	
 	return str.substr(start, end - start + 1);
 }

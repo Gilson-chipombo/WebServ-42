@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/18 18:02:20 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 09:21:18 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,9 +47,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 
 	while (getline(file, line))
 	{
-		line = Utils::trim(line, ' ');
-		line = Utils::trim(line, ';');
-		line = Utils::trim(line, '\t');
+		line = Utils::trim(line, " ;\t");
 		if (line.compare(0, 1, "#") == 0) {
 			continue;
 		}
@@ -172,9 +170,7 @@ ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::s
 	location.path = Utils::split(str, " ")[1];
 	while (getline(file, str))
 	{
-		str = Utils::trim(str, ' ');
-		str = Utils::trim(str, ';');
-		str = Utils::trim(str, '\t');
+		str = Utils::trim(str, " ;\t");
 		if (str.compare(0, 1, "#") == 0) {
 			continue;
 		}

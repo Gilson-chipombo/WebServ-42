@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/17 22:00:58 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 09:23:13 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@
 namespace Utils
 {
 	std::vector<std::string> split(const std::string& str, const std::string& delimiter);
-	std::string trim(const std::string &str, const char delimiter);
+	std::string trim(const std::string& str, const std::string& delimiters);
 	std::string getContentType(const std::string& filePath);
 	template <typename T>
 	void print(const std::string& description, const T& value)
