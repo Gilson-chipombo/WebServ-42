@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 15:33:18 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 19:08:51 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,8 +50,6 @@ class ServerConfig
 		std::vector<ServerArgs> servers;
 		
 		int getPort(std::string &str);
-		std::string getServerName(std::string &str);
-		std::string getRoot(std::string &str);
 		std::string getIndex(std::string &str);
 		std::string getPath(std::string &str);
 		size_t getClientMaxBodySize(std::string &str);

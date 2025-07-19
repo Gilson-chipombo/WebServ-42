@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 14:23:55 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/19 19:08:30 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,13 +99,6 @@ int ServerConfig::getPort(std::string &str)
 	ss >> port;
 
 	return (port);
-}
-
-std::string ServerConfig::getServerName(std::string &str)
-{
-	std::vector<std::string> values = Utils::split(str, " ");
-	
-	return values[1];
 }
 
 std::string ServerConfig::getRoot(std::string &str)
