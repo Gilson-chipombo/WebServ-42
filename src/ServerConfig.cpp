@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 13:35:59 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 13:48:24 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,7 +73,8 @@ void ServerConfig::loadConfig(const std::string configFile)
 					return;
 			}
 			else if (line.find("index") != std::string::npos) {
-				server.index = getIndex(line);
+				if (!parseIndexLine(line, server.index))
+					return;
 			}
 			else if (line.find("client_max_body_size") != std::string::npos) {
 				server.clientMaxBodySize = getClientMaxBodySize(line);

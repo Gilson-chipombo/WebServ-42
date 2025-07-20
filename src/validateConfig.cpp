@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 13:30:52 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 13:50:17 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -134,5 +134,28 @@ bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverEr
 	}
 	serverErrorPages[statusCode] = file;
 	
+	return true;
+}
+
+bool parseIndexLine(std::string& line, std::string& index)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string key;
+	std::string value;
+
+	ss >> key;
+	if (key != "index") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (!ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	index = value;
+
 	return true;
 }
