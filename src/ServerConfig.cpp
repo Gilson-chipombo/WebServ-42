@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 13:48:24 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 14:06:03 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,7 +77,8 @@ void ServerConfig::loadConfig(const std::string configFile)
 					return;
 			}
 			else if (line.find("client_max_body_size") != std::string::npos) {
-				server.clientMaxBodySize = getClientMaxBodySize(line);
+				if (!parseMaxSizeLine(line, server.clientMaxBodySize))
+					return;
 			}
 			else if (line.find("error_page") != std::string::npos) {
 				if (!parseErrorPagesLine(line, server.errorPages))
@@ -109,18 +110,6 @@ std::string ServerConfig::getIndex(std::string &str)
 		index = values[1];
 	
 	return index;
-}
-
-size_t ServerConfig::getClientMaxBodySize(std::string &str)
-{
-	size_t maxValue;
-	std::vector<std::string> temp = Utils::split(str, " ");
-	std::vector<std::string> values = Utils::split(temp[1], "MB");
-	std::stringstream ss(values[0]);
-	
-	ss >> maxValue;
-	
-	return maxValue;
 }
 
 bool ServerConfig::getAutoIndex(std::string &str)

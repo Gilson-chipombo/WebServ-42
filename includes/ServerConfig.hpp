@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 13:48:43 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 14:06:50 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,6 @@ class ServerConfig
 		
 		std::string getRoot(std::string &str);
 		std::string getIndex(std::string &str);
-		size_t getClientMaxBodySize(std::string &str);
 		bool getAutoIndex(std::string &str);
 		std::vector<std::string> getAllowedMethods(std::string &str);
 		LocationArgs getLocation(std::ifstream &file, std::string &str, ServerArgs& config);
@@ -64,4 +63,5 @@ bool parseServerNameLine(std::string &line, ServerConfig::ServerArgs& server);
 bool parseRootLine(std::string &line, ServerConfig::ServerArgs& server);
 bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverErrorPages);
 bool parseIndexLine(std::string& line, std::string& index);
+bool parseMaxSizeLine(std::string& line, size_t& var);
 # endif

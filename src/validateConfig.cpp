@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 13:50:17 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 14:07:04 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -156,6 +156,29 @@ bool parseIndexLine(std::string& line, std::string& index)
 		return false;
 	}
 	index = value;
+
+	return true;
+}
+
+bool parseMaxSizeLine(std::string& line, size_t& var)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string directive;
+	size_t value;
+
+	ss >> directive;
+	if (directive != "client_max_body_size") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (ss.fail() || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	var = value;
 
 	return true;
 }
