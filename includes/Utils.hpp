@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 13:28:16 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 16:55:36 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,7 @@ namespace Utils
 	void removeCharEnd(std::string &str, const char value);
 	bool isWord(const std::string &str);
 	bool isValidPath(const char *path);
+	bool isValidUrl(const std::string &str);
 }
 
 # endif

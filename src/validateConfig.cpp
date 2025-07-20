@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 14:07:04 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 17:08:39 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -179,6 +179,38 @@ bool parseMaxSizeLine(std::string& line, size_t& var)
 		return false;
 	}
 	var = value;
+
+	return true;
+}
+
+bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config)
+{
+	(void)file;
+	std::string directive;
+	std::string value;
+	std::string brackets;
+	ServerConfig::LocationArgs location = ServerConfig::LocationArgs();
+	location.root = config.root;
+
+	std::stringstream ss(line);
+	
+	ss >> directive;
+	if (directive != "location") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (!Utils::isValidUrl(value)) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	
+	ss >> brackets;
+	if (brackets != "{" || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
 
 	return true;
 }

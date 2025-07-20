@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 13:27:41 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 17:18:24 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -136,6 +136,22 @@ void Utils::removeCharEnd(std::string &str, const char value)
 	if (str[len - 1] == value){
 		str.erase(len - 1);
 	}
+}
+
+bool Utils::isValidUrl(const std::string &str)
+{
+	if (str.length() == 0 || str[0] != '/')
+		return false;
+	
+	std::string validsChars = ".-_/";
+	size_t i = 1;
+	while (i < str.length()) {
+		if (!std::isalpha(str[i]) && !std::isdigit(str[i]) && validsChars.find(str[i]) == std::string::npos)
+			return false;
+		i++;
+	}
+	
+	return true;
 }
 
 bool Utils::isWord(const std::string &str)
