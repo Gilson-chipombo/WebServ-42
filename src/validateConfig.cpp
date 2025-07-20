@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 19:37:02 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 13:30:52 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,7 +90,6 @@ bool parseRootLine(std::string &line, ServerConfig::ServerArgs& server)
 	std::stringstream ss(line);
 	std::string key;
 	std::string value;
-	std::string semicolon;
 	
 	ss >> key;
 	if (key != "root") {
@@ -104,6 +103,36 @@ bool parseRootLine(std::string &line, ServerConfig::ServerArgs& server)
 		return false;
 	}
 	server.root = value;
+	
+	return true;
+}
+
+bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverErrorPages)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string directive;
+	int statusCode;
+	std::string file;
+	
+	ss >> directive;
+	if (directive != "error_page") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	
+	ss >> statusCode;
+	if (ss.fail()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> file;
+	if (Utils::checkTypePath(file) != 1 || !Utils::isValidFile(file.c_str()) || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	serverErrorPages[statusCode] = file;
 	
 	return true;
 }

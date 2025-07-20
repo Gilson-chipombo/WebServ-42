@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 19:37:59 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 13:27:41 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,9 +105,16 @@ int Utils::checkTypePath(const std::string& path)
 	return 2;
 }
 
-int Utils::fileExists(const char *filename)
+bool Utils::isValidFile(const char *filename)
 {
-	return access(filename, F_OK) != -1;
+	std::ifstream file;
+
+	file.open(filename);
+	if (!file.is_open())
+		return false;
+	
+	file.close();
+	return true;
 }
 
 bool Utils::isValidPath(const char *path)

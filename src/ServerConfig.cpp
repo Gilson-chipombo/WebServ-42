@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 19:18:54 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 13:35:59 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,8 @@ void ServerConfig::loadConfig(const std::string configFile)
 				server.clientMaxBodySize = getClientMaxBodySize(line);
 			}
 			else if (line.find("error_page") != std::string::npos) {
-				setErrorPage(line, server.errorPages);
+				if (!parseErrorPagesLine(line, server.errorPages))
+					return;
 			}
 			else if (line.find("location /") != std::string::npos) {
 				server.locations.push_back(getLocation(file, line, server));
@@ -89,17 +90,6 @@ void ServerConfig::loadConfig(const std::string configFile)
 			}
 		}
 	}
-}
-
-int ServerConfig::getPort(std::string &str)
-{
-	int port;
-	std::vector<std::string> values = Utils::split(str, " ");
-	std::stringstream ss(values[1]);
-
-	ss >> port;
-
-	return (port);
 }
 
 std::string ServerConfig::getRoot(std::string &str)
@@ -118,11 +108,6 @@ std::string ServerConfig::getIndex(std::string &str)
 		index = values[1];
 	
 	return index;
-}
-
-std::string ServerConfig::getPath(std::string &str)
-{
-	return str;
 }
 
 size_t ServerConfig::getClientMaxBodySize(std::string &str)
@@ -151,17 +136,6 @@ std::vector<std::string> ServerConfig::getAllowedMethods(std::string &str)
 	std::vector<std::string> methods(values.begin() + 1, values.end());
 	
 	return methods;
-}
-
-void ServerConfig::setErrorPage(std::string &str, std::map<int, std::string> &serverErrorPages)
-{
-	int errorCode;
-	
-	std::vector<std::string> values = Utils::split(str, " ");
-	std::stringstream ss(values[1]);
-	
-	ss >> errorCode;
-	serverErrorPages[errorCode] = values[2];
 }
 
 ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::string &str, ServerArgs& config)

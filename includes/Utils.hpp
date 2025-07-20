@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/19 19:37:44 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/20 13:28:16 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 # define UTILS_HPP
 
 # include <iostream>
+# include <fstream>
 # include <vector>
 # include <map>
 # include <sys/stat.h>
@@ -31,7 +32,7 @@ namespace Utils
 		std::cout << description << value << std::endl;
 	}
 	int checkTypePath(const std::string& path);
-	int fileExists(const char *filename);
+	bool isValidFile(const char *filename);
 	void removeCharEnd(std::string &str, const char value);
 	bool isWord(const std::string &str);
 	bool isValidPath(const char *path);
