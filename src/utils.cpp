@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 17:18:24 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/21 23:13:42 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,21 +34,15 @@ std::vector<std::string> Utils::split(const std::string& str, const std::string&
 
 std::string Utils::trim(const std::string& str, const std::string& delimiters)
 {
+	size_t start;
+	size_t end;
+	
 	if (str.length() == 0)
 		return "";
-		
-	size_t start = 0;
-	size_t end = str.length() - 1;
-
-	for (size_t i = 0; i < delimiters.length(); i++) {
-		while (start < str.length() && str[start] == delimiters[i])
-			start++;
-	}
-	
-	for (size_t i = 0; i < delimiters.length(); i++) {
-		while (end > start && str[end] == delimiters[i])
-			end--;
-	}
+	if ((start = str.find_first_not_of(delimiters)) == std::string::npos)
+		start = 0;
+	if ((end = str.find_last_not_of(delimiters)) == std::string::npos)
+		end = str.length() - 1;
 	
 	return str.substr(start, end - start + 1);
 }
