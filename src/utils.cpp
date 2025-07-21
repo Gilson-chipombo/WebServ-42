@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.cpp                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/18 16:05:06 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/18 15:42:11 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,24 +84,4 @@ std::string Utils::getContentType(const std::string& filePath)
 		return it->second;
 	
 	return "text/plain";
-}
-
-int Utils::checkTypePath(const std::string& path)
-{
-	struct stat pathInfo;
-	if (stat(path.c_str(), &pathInfo) != 0) {
-		return -1;
-	}
-
-	if (S_ISDIR(pathInfo.st_mode))
-		return 0;
-	if (S_ISREG(pathInfo.st_mode))
-		return 1;
-	
-	return 2;
-}
-
-int Utils::fileExists(const char *filename)
-{
-	return access(filename, F_OK) != -1;
 }

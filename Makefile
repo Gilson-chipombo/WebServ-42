@@ -3,17 +3,17 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+         #
+#    By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/10 09:11:57 by ansebast          #+#    #+#              #
-#    Updated: 2025/07/08 07:36:57 by ansebast         ###   ########.fr        #
+#    Updated: 2025/07/21 11:39:31 by dgermano         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 CXX = c++
 FLAGS = -Wall -Wextra -Werror -g
 NAME = webserv
-SRC = src/server.cpp src/webserv.cpp src/main.cpp src/generateHttpResponse.cpp src/parseHttpRequest.cpp src/ServerConfig.cpp src/utils.cpp
+SRC = $(addprefix src/, server.cpp webserv.cpp main.cpp generateHttpResponse.cpp parseHttpRequest.cpp ServerConfig.cpp utils.cpp handleClients.cpp multiplexing.cpp handlePost.cpp) 
 OBJS = $(SRC:src/%.cpp=build/%.o)
 
 

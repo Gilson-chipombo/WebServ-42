@@ -3,141 +3,65 @@
 /*                                                        :::      ::::::::   */
 /*   parseHttpRequest.cpp                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/17 19:34:06 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/21 11:39:00 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/server.hpp"
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
 
 void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
 {
-    std::stringstream req_stream(buffer_client);
+    (void)socket_fd;
+    std::cout << YELLOW << buffer_client << ER << std::endl;
+    std::stringstream req_body(buffer_client);
     std::string line;
-
-       
-        if (!std::getline(req_stream, line) || line.empty()) {  // 1. Parsear a linha de requisição
-            std::string response = generateHttpResponse(400, "Invalid Request");
-            send(socket_fd, response.c_str(), response.length(), MSG_DONTWAIT);
-            close(socket_fd);
-            return;
-        }
-        
-        std::istringstream line_stream(line);
-        line_stream >> method >> path >> protocol;
-
-        if (method != "GET" && method != "POST" && method != "DELETE") {
-            std::string response = generateHttpResponse(405, "Method Not Allowed");
-            send(socket_fd, response.c_str(), response.length(), MSG_DONTWAIT);
-            close(socket_fd);
-            return;
-        }
-
-        
-        while (std::getline(req_stream, line) && line != "\r" && !line.empty()) {// 2. Parsear cabeçalhos
-            size_t pos = line.find(": ");
-            if (pos != std::string::npos) {
-                std::string key = line.substr(0, pos);
-                std::string value = line.substr(pos + 2);
-                if (!value.empty() && value.back() == '\r') {
-                    value.pop_back(); // Remover '\r'
-                }
-                headers[key] = value;
-            }
-        }
-
-       
-        if (method == "POST" && headers.find("Content-Length") != headers.end()) {  // 3. Parsear o corpo (se houver)
-            int content_length = std::stoi(headers["Content-Length"]);
-            body.resize(content_length);
-            req_stream.read(&body[0], content_length);
-        }
-
-        
-        if (!body.empty() && headers.find("Content-Type") != headers.end()) { // 4. Processar o corpo com base no Content-Type
-            std::string content_type = headers["Content-Type"];
-            if (content_type.find("application/x-www-form-urlencoded") != std::string::npos)
-                std::cout << "Form data: " << body << std::endl;
-            else if (content_type.find("multipart/form-data") != std::string::npos) {
-                std::string boundary = content_type.substr(content_type.find("boundary=") + 9);
-                parseMultipartFormData(body, boundary);
-            }
-        }
-
-        std::string response_content = "Request parsed\nMethod: " + method + "\nPath: " + path + "\nBody: " + body;
-        std::string response = generateHttpResponse(200, response_content);
-        //std::cout << std::endl << response_content << std::endl;
-        send(socket_fd, response.c_str(), response.length(), MSG_DONTWAIT); 
-}
-
-
-void Server::parseMultipartFormData(const std::string& body, const std::string& boundary) {
-        std::string boundary_start = "--" + boundary;
-        std::string boundary_end = "--" + boundary + "--";
-        size_t pos = 0;
-        std::stringstream response;
-
-        std::cout << "Parsing multipart, boundary: " << boundary << std::endl;
-
-        while (pos != std::string::npos) {
-            pos = body.find(boundary_start, pos);
-            pos += boundary_start.length() + 2; // Pular boundary e \r\n
-
-            size_t end_pos = body.find(boundary_start, pos);
-            if (end_pos == std::string::npos) end_pos = body.find(boundary_end, pos);
-            if (end_pos == std::string::npos) {
-                response << "Erro: Fim do boundary não encontrado\n";
-                break;
-            }
-
-            std::string part = body.substr(pos, end_pos - pos - 2); // Remover \r\n final
-            size_t content_start = part.find("\r\n\r\n");
-            if (content_start == std::string::npos) {
-                response << "Erro: Parte malformada\n";
-                continue;
-            }
-
-           
-            std::istringstream part_stream(part.substr(0, content_start));  // Parsear cabeçalhos da parte
-            std::string line, filename, content_type, name;
-            while (std::getline(part_stream, line) && line != "\r" && !line.empty()) {
-                if (line.find("Content-Disposition") != std::string::npos) {
-                    size_t name_pos = line.find("name=\"");
-                    if (name_pos != std::string::npos)
-                        name = line.substr(name_pos + 6, line.find("\"", name_pos + 6) - name_pos - 6);
-                    size_t fname_pos = line.find("filename=\"");
-                    if (fname_pos != std::string::npos)
-                        filename = line.substr(fname_pos + 10, line.find("\"", fname_pos + 10) - fname_pos - 10);
-                } else if (line.find("Content-Type") != std::string::npos) {
-                    content_type = line.substr(line.find(": ") + 2);
-                    if (!content_type.empty() && content_type.back() == '\r')
-                        content_type.pop_back();
-                }
-            }
-
-            // Extrair conteúdo binário
-            content_start += 4; // Pular \r\n\r\n
-            std::string content = part.substr(content_start);
-
-            // Salvar arquivo
-            if (!filename.empty()) {
-                // Validar Content-Type (mais flexível)
-                /*if (content_type.find("image/") == std::string::npos && content_type != "application/pdf") {
-                    response << "Arquivo não suportado: " << filename << " (Content-Type: " << content_type << ")\n";
-                    continue;
-                } */
-                std::ofstream out_file("Uploads/" + filename, std::ios::binary);
-                if (out_file) {
-                    out_file.write(content.c_str(), content.length());
-                    out_file.close();
-                    response << "Arquivo salvo: " << filename << "\n";
-                } else
-                    response << "Erro ao salvar arquivo: " << filename << " (" << strerror(errno) << ")\n";
-            } else
-                response << "Campo: " << name << ", Valor: " << content << "\n";
-            pos = end_pos;
-        }
-       std::cout << response.str();
+    std::vector<std::string> headers;
+    std::map<std::string, std::string> _header;
+    
+    while (true)
+    {
+        std::getline(req_body, line);
+        if (line.length() == 1 || req_body.eof()) break;
+        headers.push_back(line);
     }
+    
+    std::stringstream item(headers[0]);
+    item >> method;
+    if (method != "GET" && method != "POST" && method != "DELETE")
+    {
+        std::string response = generateHttpResponse(405, "content");
+        send(socket_fd, response.c_str(), response.length() , MSG_DONTWAIT);
+        close(socket_fd);
+    }
+    item >> path;
+    item >> http;
+    _header[method] = path + " " + http;
+    
+    for (std::vector<std::string>::iterator it = headers.begin() + 1; it != headers.end(); it++)
+    {
+        std::string line = *it;
+        size_t pos = line.find(':');
+        std::string key = line.substr(0, pos);
+        std::string value = line.substr(pos + 1);
+        _header[key] = value;
+        // std::cout << GREEN << *it << std::endl;
+        
+    }
+
+    // for (std::map<std::string, std::string>::iterator it = _header.begin(); it != _header.end(); it++)
+    // {
+    //     std::cout << RED << "{HEADER} >> [" << it->first << "] == " << it->second << std::endl;
+    // }
+    // std::cout << GREEN << "[Content Type Detectes] == " << Type << " " << aux << " []" << contentType << ER << std::endl;
+    
+    if (method == "POST")
+        handlePost(&req_body, this, _header["Content-Type"], buffer_client);
+    
+}

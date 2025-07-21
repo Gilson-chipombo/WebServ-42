@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/18 13:22:15 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/21 10:54:46 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,21 +23,22 @@ int	main(int ac, char **av)
 	ServerConfig config;
 	config.loadConfig(av[1]);
 	std::vector<ServerConfig::ServerArgs> servers = config.getAllServers();
-	std::vector<Server*> runningServers;
-	std::vector<std::thread> threads;
+	std::map<int, Server*> servs;
 	
+	std::cout << "Number Serves: " << servers.size() << std::endl;
 
 	for (size_t i = 0; i < servers.size(); i++){
 		Server *server = new Server(servers[i]);
-		runningServers.push_back(server);
-		threads.push_back(std::thread(&Server::start, server));
+		server->start();
+		servs[server->getServerFd()] = server;
 	}
+	handleClients(servs);
 
-	for (size_t i = 0; i < threads.size(); i++) {
-		if (threads[i].joinable()) {
-			threads[i].join();
-		}
-	}
+	// for (size_t i = 0; i < threads.size(); i++) {
+	// 	if (threads[i].joinable()) {
+	// 		threads[i].join();
+	// 	}
+	// }
 	
     return 0;
 }
