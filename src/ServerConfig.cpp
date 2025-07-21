@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ServerConfig.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/12 18:02:06 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/21 13:03:51 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,33 +29,24 @@ void ServerConfig::loadConfig(const std::string configFile)
 	{
 		line = Utils::trim(line, ' ');
 		line = Utils::trim(line, ';');
-		if (line.find("server {") != std::string::npos) {
+		if (line.find("server {") != std::string::npos)
 			server = ServerArgs();
-		}
-		else if (line.find("listen") != std::string::npos) {
+		else if (line.find("listen") != std::string::npos)
 			server.port = getPort(line);
-		}
-		else if (line.find("server_name") != std::string::npos) {
+		else if (line.find("server_name") != std::string::npos)
 			server.serverName = getServerName(line);
-		}
-		else if (line.find("root") != std::string::npos) {
+		else if (line.find("root") != std::string::npos)
 			server.root = getRoot(line);
-		}
-		else if (line.find("index") != std::string::npos) {
+		else if (line.find("index") != std::string::npos)
 			server.index = getIndex(line);
-		}
-		else if (line.find("client_max_body_size") != std::string::npos) {
+		else if (line.find("client_max_body_size") != std::string::npos)
 			server.clientMaxBodySize = getClientMaxBodySize(line);
-		}
-		else if (line.find("error_page") != std::string::npos) {
+		else if (line.find("error_page") != std::string::npos)
 			setErrorPage(line, server.errorPages);
-		}
-		else if (line.find("location /") != std::string::npos) {
+		else if (line.find("location /") != std::string::npos)
 			server.locations.push_back(getLocation(file, line));
-		}
-		else if (line.find("}") != std::string::npos) {
+		else if (line.find("}") != std::string::npos)
 			servers.push_back(server);
-		}
 	}
 }
 
@@ -73,21 +64,18 @@ int ServerConfig::getPort(std::string &str)
 std::string ServerConfig::getServerName(std::string &str)
 {
 	std::vector<std::string> values = Utils::split(str, " ");
-	
 	return values.at(1);
 }
 
 std::string ServerConfig::getRoot(std::string &str)
 {
 	std::vector<std::string> values = Utils::split(str, " ");
-	
 	return values.at(1);
 }
 
 std::string ServerConfig::getIndex(std::string &str)
 {
 	std::vector<std::string> values = Utils::split(str, " ");
-	
 	return values.at(1);
 }
 

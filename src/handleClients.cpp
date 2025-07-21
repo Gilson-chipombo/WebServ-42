@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   handleClients.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 11:32:02 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/21 12:39:02 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,11 +47,7 @@ void handleClients(std::map<int, Server*> servs)
     
     while (true)
     {
-        do
-        {
             nfds = epoll_wait(epollFd, events, MAX_EVENTS, -1);
-            if(nfds < 0) std::cerr << RED << "ERROR with Epoll_Wait" << ER << std::endl;
-        } while (nfds > -1);
 
         for (size_t i = 0; i < nfds; ++i)
         {
