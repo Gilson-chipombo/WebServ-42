@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parseHttpRequest.cpp                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/21 12:58:28 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:44:43 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,5 +56,6 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
     
     if (method == "POST")
         handlePost(&req_body, this, _header["Content-Type"], buffer_client);
-    
+    else if(method == "DELETE")
+        handleDelete(this, path);
 }
