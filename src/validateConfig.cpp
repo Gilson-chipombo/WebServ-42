@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 11:27:08 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 12:26:27 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ bool parsePortLine(const std::string& line, int& portVar)
 	}
 
 	ss >> portValue;
-	if (ss.fail()) {
+	if (ss.fail() || portValue < 1 || portValue > 65535) {
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
 	}
@@ -54,7 +54,7 @@ bool parsePortLine(const std::string& line, int& portVar)
 	ss >> semicolon;
 	if (semicolon != ";" || !ss.eof()) {
 		std::cerr << "Configuration file error in line: " << line << std::endl;
-		return false;
+		return false;	
 	}
 
 	portVar = portValue;
@@ -212,7 +212,19 @@ bool parseLocationPathLine(std::string &line, std::string& pathVar)
 	return true;
 }
 
-// bool parseClosedBlockLine(std::string& line, )
+bool parseClosedBlockLine(const std::string& line)
+{
+	std::string brackets;
+	std::stringstream ss(line);
+
+	ss >> brackets;
+	if (brackets != "}" || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	
+	return true;
+}
 
 bool parseAutoindexLine(std::string& line, bool& autoindexVar)
 {

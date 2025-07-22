@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 11:35:35 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 12:27:35 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,6 +89,8 @@ void ServerConfig::loadConfig(const std::string configFile)
 					return;
 			}
 			else if (line.find("}") != std::string::npos) {
+				if (!parseClosedBlockLine(line))
+					return;
 				servers.push_back(server);
 			}
 		}

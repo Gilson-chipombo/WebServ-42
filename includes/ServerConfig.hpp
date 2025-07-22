@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 11:36:03 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 11:45:02 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,4 +61,5 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 bool parseLocationPathLine(std::string &line, std::string& pathVar);
 bool parseAutoindexLine(std::string& line, bool& autoindexVar);
 bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar);
+bool parseClosedBlockLine(const std::string& line);
 # endif
