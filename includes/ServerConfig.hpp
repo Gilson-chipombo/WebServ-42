@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ServerConfig.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/18 15:20:51 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 16:22:22 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,9 @@
 class ServerConfig
 {
 	public:
-		struct LocationArgs {
+		struct LocationArgs
+		{
+			LocationArgs();
 			std::string path;
 			std::string root;
 			std::string index;
@@ -31,6 +33,7 @@ class ServerConfig
 
 		struct ServerArgs
 		{
+			ServerArgs();
 			int port;
 			std::string serverName;
 			std::string root;
@@ -44,18 +47,18 @@ class ServerConfig
 		
 	private:
 		std::vector<ServerArgs> servers;
-		
-		int getPort(std::string &str);
-		std::string getServerName(std::string &str);
-		std::string getRoot(std::string &str);
-		std::string getIndex(std::string &str);
-		std::string getPath(std::string &str);
-		size_t getClientMaxBodySize(std::string &str);
-		bool getAutoIndex(std::string &str);
-		std::vector<std::string> getAllowedMethods(std::string &str);
-		void setErrorPage(std::string &str, std::map<int, std::string> &serverErrorPages);
-		LocationArgs getLocation(std::ifstream &file, std::string &str);
-		
 };
 
+bool parseServerLine(const std::string& line);
+bool parsePortLine(const std::string& line, int& portVar);
+bool parseServerNameLine(std::string &line, std::string& nameVar);
+bool parseRootLine(std::string &line, std::string& rootVar);
+bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverErrorPages);
+bool parseIndexLine(std::string& line, std::string& indexVar);
+bool parseMaxSizeLine(std::string& line, size_t& var);
+bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config);
+bool parseLocationPathLine(std::string &line, std::string& pathVar);
+bool parseAutoindexLine(std::string& line, bool& autoindexVar);
+bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar);
+bool parseClosedBlockLine(const std::string& line);
 # endif

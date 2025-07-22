@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   handlePost.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 08:24:27 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 11:49:43 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:05:28 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,13 +40,13 @@ void handlePost(std::stringstream* requisition, Server * serv, std::string ctLin
         b_start = cT.find(": ");
         b_end = cT.find("\r\n");
         std::string contType = cT.substr(b_start + 2, b_end - b_start);
-        contType.pop_back();
+		contType.erase(contType.end() - 1);
         b_start = buffer_client.find(contType + "\r\n\r\n") + 4 + contType.length();
         b_end = buffer_client.find(boundary + "--");
         body = buffer_client.substr(b_start, b_end - b_start);
         std::string root = serv->getServerArgs().root + "/uploads/";
         mkdir(root.c_str() , 0777);
-        std::ofstream file(root + filename, std::ios::out | std::ios::binary);
+        std::ofstream file((root + filename).c_str(), std::ios::out | std::ios::binary);
         if (file.is_open()) {
             file.write(body.c_str(), body.length());
             file.close();

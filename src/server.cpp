@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/22 17:30:46 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:36:03 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,33 +45,32 @@ void Server::initSocket() {
 
     setsockopt(_server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     if (bind(_server_fd, (struct sockaddr*)&saddr, sizeof(saddr)) < 0) {
-        std::cerr << "Error binding: " << std::endl;
+        std::cerr << "Error binding: "  << _port << std::endl;
         exit(1);
     }
 
     std::cout << WHITE << "Server initialized on port " << YELLOW <<  _port << ER << std::endl;
 }
 
+
 static void defineVhost(Server * serv)
 {
     ServerConfig::ServerArgs configs = serv->getServerArgs();
-
     std::ofstream etc("/etc/hosts");
-    
     if (!etc.is_open())
     {
         std::cerr << RED << "Error open hosts file configuration and define Virtual Host" << ER << std::endl;
         return ;
     }
-    etc << "127.0.0.1: " << configs.serverName << "\n"; 
+    etc << "127.0.0.1: " << configs.serverName << "\n";
 }
 
 Server::Server(const ServerConfig::ServerArgs& config)
 {
     this->config = config;
-	this->_port = config.port;
-	this->_server_fd = -1;
-	this->_running = false;
+    this->_port = config.port;
+    this->_server_fd = -1;
+    this->_running = false;
     defineVhost(this);
 }
 

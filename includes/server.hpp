@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/22 17:30:43 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:35:52 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,9 @@ class Server {
         ~Server();
 		void communicate(std::map<int, std::string>* clientBuffers, int caddr_fd);
 		void start();
+		ServerConfig::LocationArgs findLocationPath(std::string& path);
+		std::string serveFile(std::string& filename, int status);
+		std::string serveAutoIndexPage(std::string& dir, int status);
 };
 #endif
 

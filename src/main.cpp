@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/21 10:54:46 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 16:14:43 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,12 +33,6 @@ int	main(int ac, char **av)
 		servs[server->getServerFd()] = server;
 	}
 	handleClients(servs);
-
-	// for (size_t i = 0; i < threads.size(); i++) {
-	// 	if (threads[i].joinable()) {
-	// 		threads[i].join();
-	// 	}
-	// }
 	
     return 0;
 }

@@ -1,0 +1,318 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   validateConfig.cpp                                 :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
+/*   Updated: 2025/07/22 15:25:25 by ansebast         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+# include "../includes/webserv.hpp"
+
+bool parseServerLine(const std::string& line)
+{
+	std::string server;
+	std::string brackets;
+	std::stringstream ss(line);
+
+	ss >> server;
+	if (server != "server") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> brackets;
+	if (brackets != "{" || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	return true;
+}
+
+bool parsePortLine(const std::string& line, int& portVar)
+{
+	std::stringstream ss(line);
+	std::string listen;
+	int portValue;
+	std::string semicolon;
+
+	ss >> listen;
+	if (listen != "listen") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> portValue;
+	if (ss.fail() || portValue < 1 || portValue > 65535) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> semicolon;
+	if (semicolon != ";" || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;	
+	}
+
+	portVar = portValue;
+	return true;
+}
+
+bool parseServerNameLine(std::string &line, std::string& nameVar)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string key;
+	std::string value;
+	
+	ss >> key;
+	if (key != "server_name") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (!Utils::isWord(value) || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	nameVar = value;
+	
+	return true;
+}
+
+bool parseRootLine(std::string &line, std::string& rootVar)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string key;
+	std::string value;
+	
+	ss >> key;
+	if (key != "root") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (Utils::checkTypePath(value) != 0 || !Utils::isValidPath(value.c_str()) || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	rootVar = value;
+	
+	return true;
+}
+
+bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverErrorPages)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string directive;
+	int statusCode;
+	std::string file;
+	
+	ss >> directive;
+	if (directive != "error_page") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	
+	ss >> statusCode;
+	if (ss.fail()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> file;
+	if (Utils::checkTypePath(file) != 1 || !Utils::isValidFile(file.c_str()) || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	serverErrorPages[statusCode] = file;
+	
+	return true;
+}
+
+bool parseIndexLine(std::string& line, std::string& indexVar)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string key;
+	std::string value;
+
+	ss >> key;
+	if (key != "index") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (!ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	indexVar = value;
+
+	return true;
+}
+
+bool parseMaxSizeLine(std::string& line, size_t& var)
+{
+	Utils::removeCharEnd(line, ';');
+	std::stringstream ss(line);
+	std::string directive;
+	size_t value;
+
+	ss >> directive;
+	if (directive != "client_max_body_size") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (ss.fail() || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	var = value;
+
+	return true;
+}
+
+bool parseLocationPathLine(std::string &line, std::string& pathVar)
+{
+	std::string directive;
+	std::string value;
+	std::string brackets;
+	std::stringstream ss(line);
+	
+	ss >> directive;
+	if (directive != "location") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (!Utils::isValidUrl(value)) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	
+	ss >> brackets;
+	if (brackets != "{" || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	pathVar = value;
+	
+	return true;
+}
+
+bool parseClosedBlockLine(const std::string& line)
+{
+	std::string brackets;
+	std::stringstream ss(line);
+
+	ss >> brackets;
+	if (brackets != "}" || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	
+	return true;
+}
+
+bool parseAutoindexLine(std::string& line, bool& autoindexVar)
+{
+	Utils::removeCharEnd(line, ';');
+	std::string directive;
+	std::string value;
+	std::stringstream ss(line);
+	
+	ss >> directive;
+	if (directive != "autoindex") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if ((value != "on" && value != "off") || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	autoindexVar = (value == "on") ? true : false;
+
+	return true;
+}
+
+bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar)
+{
+	Utils::removeCharEnd(line, ';');
+	std::string directive;
+	std::string value;
+	std::stringstream ss(line);
+
+	ss >> directive;
+	if (directive != "allowed_methods") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	
+	while (!ss.eof())
+	{
+		ss >> value;
+		if (value != "GET" && value != "POST" && value != "DELETE") {
+			std::cerr << "Configuration file error in line: " << line << std::endl;
+			return false;
+		}
+		allowedMethodsVar.push_back(value);
+	}
+	
+	return true;
+}
+
+bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config)
+{
+	ServerConfig::LocationArgs location = ServerConfig::LocationArgs();
+	location.root = config.root;
+
+	if (!parseLocationPathLine(line, location.path))
+		return false;
+	
+	while (getline(file, line))
+	{
+		line = Utils::trim(line, " \t\n");
+		if (line.compare(0, 1, "#") == 0)
+			continue;
+		if (line.find("root") != std::string::npos) {
+			if (!parseRootLine(line, location.root))
+				return false;
+		}
+		else if (line.find("autoindex") != std::string::npos) {
+			if (!parseAutoindexLine(line, location.autoindex))
+				return false;
+		}
+		else if (line.find("index") != std::string::npos) {
+			if (!parseIndexLine(line, location.index))
+				return false;
+		}
+		else if (line.find("allowed_methods") != std::string::npos) {
+			if (!parseAllowedMehtodsLine(line, location.allowedMethods))
+				return false;
+		}
+		else if (line.find("}") != std::string::npos) {
+			break;
+		}
+		else {
+			std::cerr << "Configuration file error in line: " << line << std::endl;
+			return false;
+		}
+	}
+	config.locations.push_back(location);
+	
+	return true;
+}
