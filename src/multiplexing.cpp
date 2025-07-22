@@ -1,0 +1,47 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   multiplexing.cpp                                   :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/18 14:52:57 by dgermano          #+#    #+#             */
+/*   Updated: 2025/07/21 10:28:45 by dgermano         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "../includes/webserv.hpp"
+
+int createEpollInstance(std::map<int, Server*> servs)
+{
+    int epoll_fd = epoll_create(1);
+
+    if (epoll_fd == -1) {
+        perror("epoll_create");
+        exit(EXIT_FAILURE);
+    }
+
+    for (std::map<int, Server*>::iterator server = servs.begin(); server != servs.end(); server++)
+    {
+        try
+        {
+            addEpollInstance(epoll_fd, server->first);
+        }
+        catch(const std::exception& e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+    }
+    
+    return epoll_fd;
+}
+
+void addEpollInstance(int epollFd, int addToFd)
+{
+    struct epoll_event ev;
+    ev.events = EPOLLIN;
+    ev.data.fd = addToFd;
+
+    if (epoll_ctl(epollFd, EPOLL_CTL_ADD, addToFd, &ev) == -1)
+        std::runtime_error("Error adding to epoll instance");
+}

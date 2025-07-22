@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/18 16:00:27 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/21 11:34:16 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,22 +27,25 @@
 #include <sys/socket.h>
 #include <errno.h>
 #include <vector>
-#include <algorithm>
 #include <poll.h>
-#include <string>
 #include <sys/epoll.h>
 #include "server.hpp"
 #include "ServerConfig.hpp"
 #include <sstream>
 #include <fstream>
 #include <map>
-#include <thread>
 #include "Utils.hpp"
-#include <dirent.h>
+#include "../includes/server.hpp"
 
+class Server;
 
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);
 std::string generateHttpResponse (int status, const std::string& content);
+void handleClients(std::map<int, Server*> servs);
+int acceptClient(int serverFd);
+int createEpollInstance( std::map<int, Server*> servs);
+void addEpollInstance(int epollFd, int addToFd);
+void handlePost(std::stringstream* requisition, Server * serv, std::string ctLine, std::string buffer_client);
 
 # endif

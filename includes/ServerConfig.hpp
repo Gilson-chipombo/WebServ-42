@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 11:45:02 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 16:10:01 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,8 +27,6 @@ class ServerConfig
 			std::string index;
 			bool autoindex;
 			std::vector<std::string> allowedMethods;
-
-			LocationArgs();
 		};
 
 		struct ServerArgs
@@ -40,8 +38,6 @@ class ServerConfig
 			size_t clientMaxBodySize;
 			std::vector<LocationArgs> locations;
 			std::map<int, std::string> errorPages;
-			
-			ServerArgs();
 		};
 		void loadConfig(const std::string configFile);
 		std::vector<ServerArgs> getAllServers();

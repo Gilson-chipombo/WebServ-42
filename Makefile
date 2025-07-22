@@ -6,14 +6,15 @@
 #    By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/10 09:11:57 by ansebast          #+#    #+#              #
-#    Updated: 2025/07/19 10:51:11 by ansebast         ###   ########.fr        #
+#    Updated: 2025/07/22 16:10:14 by ansebast         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 CXX = c++
 FLAGS = -Wall -Wextra -Werror -g
 NAME = webserv
-SRC = src/server.cpp src/webserv.cpp src/main.cpp src/generateHttpResponse.cpp src/parseHttpRequest.cpp src/ServerConfig.cpp src/utils.cpp src/validateConfig.cpp
+SRC = $(addprefix src/, server.cpp webserv.cpp main.cpp generateHttpResponse.cpp parseHttpRequest.cpp  \
+						ServerConfig.cpp utils.cpp handleClients.cpp multiplexing.cpp handlePost.cpp validateConfig.cpp) 
 OBJS = $(SRC:src/%.cpp=build/%.o)
 
 
