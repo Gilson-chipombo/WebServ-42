@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parseHttpRequest.cpp                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/21 11:39:00 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/21 12:58:28 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,14 +52,7 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
         std::string value = line.substr(pos + 1);
         _header[key] = value;
         // std::cout << GREEN << *it << std::endl;
-        
     }
-
-    // for (std::map<std::string, std::string>::iterator it = _header.begin(); it != _header.end(); it++)
-    // {
-    //     std::cout << RED << "{HEADER} >> [" << it->first << "] == " << it->second << std::endl;
-    // }
-    // std::cout << GREEN << "[Content Type Detectes] == " << Type << " " << aux << " []" << contentType << ER << std::endl;
     
     if (method == "POST")
         handlePost(&req_body, this, _header["Content-Type"], buffer_client);
