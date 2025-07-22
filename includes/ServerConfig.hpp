@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 17:05:05 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 11:36:03 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,21 +48,17 @@ class ServerConfig
 		
 	private:
 		std::vector<ServerArgs> servers;
-		
-		std::string getRoot(std::string &str);
-		std::string getIndex(std::string &str);
-		bool getAutoIndex(std::string &str);
-		std::vector<std::string> getAllowedMethods(std::string &str);
-		LocationArgs getLocation(std::ifstream &file, std::string &str, ServerArgs& config);
-		
 };
 
 bool parseServerLine(const std::string& line);
-bool parsePortLine(const std::string& line, ServerConfig::ServerArgs& server);
-bool parseServerNameLine(std::string &line, ServerConfig::ServerArgs& server);
-bool parseRootLine(std::string &line, ServerConfig::ServerArgs& server);
+bool parsePortLine(const std::string& line, int& portVar);
+bool parseServerNameLine(std::string &line, std::string& nameVar);
+bool parseRootLine(std::string &line, std::string& rootVar);
 bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverErrorPages);
-bool parseIndexLine(std::string& line, std::string& index);
+bool parseIndexLine(std::string& line, std::string& indexVar);
 bool parseMaxSizeLine(std::string& line, size_t& var);
 bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config);
+bool parseLocationPathLine(std::string &line, std::string& pathVar);
+bool parseAutoindexLine(std::string& line, bool& autoindexVar);
+bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar);
 # endif

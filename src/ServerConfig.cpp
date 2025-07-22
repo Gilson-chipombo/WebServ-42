@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 17:04:42 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 11:35:35 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,15 +61,15 @@ void ServerConfig::loadConfig(const std::string configFile)
 				continue;
 			}
 			if (line.find("listen") != std::string::npos) {
-				if (!parsePortLine(line, server))
+				if (!parsePortLine(line, server.port))
 					return;
 			}
 			else if (line.find("server_name") != std::string::npos) {
-				if (!parseServerNameLine(line, server))
+				if (!parseServerNameLine(line, server.serverName))
 					return;
 			}
 			else if (line.find("root") != std::string::npos) {
-				if (!parseRootLine(line, server))
+				if (!parseRootLine(line, server.root))
 					return;
 			}
 			else if (line.find("index") != std::string::npos) {
@@ -87,80 +87,12 @@ void ServerConfig::loadConfig(const std::string configFile)
 			else if (line.find("location /") != std::string::npos) {
 				if (!parseLocation(file, line, server))
 					return;
-				server.locations.push_back(getLocation(file, line, server));
 			}
 			else if (line.find("}") != std::string::npos) {
 				servers.push_back(server);
 			}
 		}
 	}
-}
-
-std::string ServerConfig::getRoot(std::string &str)
-{
-	std::vector<std::string> values = Utils::split(str, " ");
-	
-	return values[1];
-}
-
-std::string ServerConfig::getIndex(std::string &str)
-{
-	std::string index;
-	std::vector<std::string> values = Utils::split(str, " ");
-	
-	if (values[0] == "index")
-		index = values[1];
-	
-	return index;
-}
-
-bool ServerConfig::getAutoIndex(std::string &str)
-{
-	if (Utils::split(str, " ")[1] == "on")
-		return true;
-
-	return false;
-}
-
-std::vector<std::string> ServerConfig::getAllowedMethods(std::string &str)
-{
-	std::vector<std::string> values = Utils::split(str, " ");
-	std::vector<std::string> methods(values.begin() + 1, values.end());
-	
-	return methods;
-}
-
-ServerConfig::LocationArgs ServerConfig::getLocation(std::ifstream &file, std::string &str, ServerArgs& config)
-{
-	LocationArgs location;
-	location = LocationArgs();
-	setDefaultRoot(location, config);
-	
-	location.path = Utils::split(str, " ")[1];
-	while (getline(file, str))
-	{
-		str = Utils::trim(str, " \t\n");
-		if (str.compare(0, 1, "#") == 0) {
-			continue;
-		}
-		if (str.find("root") != std::string::npos) {
-			location.root = getRoot(str);
-		}
-		else if (str.find("autoindex") != std::string::npos) {
-			location.autoindex = getAutoIndex(str);
-		}
-		else if (str.find("index") != std::string::npos) {
-			location.index = getIndex(str);
-		}
-		else if (str.find("allowed_methods") != std::string::npos) {
-			location.allowedMethods = getAllowedMethods(str);
-		}
-		else if (str.find("}") != std::string::npos) {
-			break;
-		}
-	}
-	
-	return (location);
 }
 
 std::vector<ServerConfig::ServerArgs> ServerConfig::getAllServers()

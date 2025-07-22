@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/20 17:08:39 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 11:27:08 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,11 +32,11 @@ bool parseServerLine(const std::string& line)
 	return true;
 }
 
-bool parsePortLine(const std::string& line, ServerConfig::ServerArgs& server)
+bool parsePortLine(const std::string& line, int& portVar)
 {
 	std::stringstream ss(line);
 	std::string listen;
-	int port;
+	int portValue;
 	std::string semicolon;
 
 	ss >> listen;
@@ -45,7 +45,7 @@ bool parsePortLine(const std::string& line, ServerConfig::ServerArgs& server)
 		return false;
 	}
 
-	ss >> port;
+	ss >> portValue;
 	if (ss.fail()) {
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
@@ -57,11 +57,11 @@ bool parsePortLine(const std::string& line, ServerConfig::ServerArgs& server)
 		return false;
 	}
 
-	server.port = port;
+	portVar = portValue;
 	return true;
 }
 
-bool parseServerNameLine(std::string &line, ServerConfig::ServerArgs& server)
+bool parseServerNameLine(std::string &line, std::string& nameVar)
 {
 	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
@@ -79,12 +79,12 @@ bool parseServerNameLine(std::string &line, ServerConfig::ServerArgs& server)
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
 	}
-	server.serverName = value;
+	nameVar = value;
 	
 	return true;
 }
 
-bool parseRootLine(std::string &line, ServerConfig::ServerArgs& server)
+bool parseRootLine(std::string &line, std::string& rootVar)
 {
 	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
@@ -102,7 +102,7 @@ bool parseRootLine(std::string &line, ServerConfig::ServerArgs& server)
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
 	}
-	server.root = value;
+	rootVar = value;
 	
 	return true;
 }
@@ -137,7 +137,7 @@ bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverEr
 	return true;
 }
 
-bool parseIndexLine(std::string& line, std::string& index)
+bool parseIndexLine(std::string& line, std::string& indexVar)
 {
 	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
@@ -155,7 +155,7 @@ bool parseIndexLine(std::string& line, std::string& index)
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
 	}
-	index = value;
+	indexVar = value;
 
 	return true;
 }
@@ -183,15 +183,11 @@ bool parseMaxSizeLine(std::string& line, size_t& var)
 	return true;
 }
 
-bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config)
+bool parseLocationPathLine(std::string &line, std::string& pathVar)
 {
-	(void)file;
 	std::string directive;
 	std::string value;
 	std::string brackets;
-	ServerConfig::LocationArgs location = ServerConfig::LocationArgs();
-	location.root = config.root;
-
 	std::stringstream ss(line);
 	
 	ss >> directive;
@@ -211,6 +207,96 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
 	}
+	pathVar = value;
+	
+	return true;
+}
 
+// bool parseClosedBlockLine(std::string& line, )
+
+bool parseAutoindexLine(std::string& line, bool& autoindexVar)
+{
+	Utils::removeCharEnd(line, ';');
+	std::string directive;
+	std::string value;
+	std::stringstream ss(line);
+	
+	ss >> directive;
+	if (directive != "autoindex") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if ((value != "on" && value != "off") || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	autoindexVar = (value == "on") ? true : false;
+
+	return true;
+}
+
+bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar)
+{
+	Utils::removeCharEnd(line, ';');
+	std::string directive;
+	std::string value;
+	std::stringstream ss(line);
+
+	ss >> directive;
+	if (directive != "allowed_methods") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	
+	while (!ss.eof())
+	{
+		ss >> value;
+		if (value != "GET" && value != "POST" && value != "DELETE") {
+			std::cerr << "Configuration file error in line: " << line << std::endl;
+			return false;
+		}
+		allowedMethodsVar.push_back(value);
+	}
+	
+	return true;
+}
+
+bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config)
+{
+	ServerConfig::LocationArgs location = ServerConfig::LocationArgs();
+	location.root = config.root;
+
+	if (!parseLocationPathLine(line, location.path))
+		return false;
+	
+	while (getline(file, line))
+	{
+		line = Utils::trim(line, " \t\n");
+		if (line.compare(0, 1, "#") == 0)
+			continue;
+		if (line.find("root") != std::string::npos) {
+			if (!parseRootLine(line, location.root))
+				return false;
+		}
+		else if (line.find("autoindex") != std::string::npos) {
+			if (!parseAutoindexLine(line, location.autoindex))
+				return false;
+		}
+		else if (line.find("index") != std::string::npos) {
+			if (!parseIndexLine(line, location.index))
+				return false;
+		}
+		else if (line.find("allowed_methods") != std::string::npos) {
+			if (!parseAllowedMehtodsLine(line, location.allowedMethods))
+				return false;
+		}
+		else if (line.find("}") != std::string::npos) {
+			break;
+		}
+	}
+	config.locations.push_back(location);
+	
 	return true;
 }
