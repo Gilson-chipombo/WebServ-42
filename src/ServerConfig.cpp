@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 12:27:35 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 15:32:25 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,8 +51,10 @@ void ServerConfig::loadConfig(const std::string configFile)
 		if (line.compare(0, 1, "#") == 0 || line.empty()) {
 			continue;
 		}
-		if (!parseServerLine(line))
+		if (!parseServerLine(line)) {
+			servers.clear();
 			return;
+		}
 		server = ServerArgs();
 		while (getline(file, line))
 		{
@@ -61,37 +63,59 @@ void ServerConfig::loadConfig(const std::string configFile)
 				continue;
 			}
 			if (line.find("listen") != std::string::npos) {
-				if (!parsePortLine(line, server.port))
+				if (!parsePortLine(line, server.port)) {
+					servers.clear();
 					return;
+				}
 			}
 			else if (line.find("server_name") != std::string::npos) {
-				if (!parseServerNameLine(line, server.serverName))
+				if (!parseServerNameLine(line, server.serverName)) {
+					servers.clear();
 					return;
+				}
 			}
 			else if (line.find("root") != std::string::npos) {
-				if (!parseRootLine(line, server.root))
+				if (!parseRootLine(line, server.root)) {
+					servers.clear();
 					return;
+				}
 			}
 			else if (line.find("index") != std::string::npos) {
-				if (!parseIndexLine(line, server.index))
+				if (!parseIndexLine(line, server.index)) {
+					servers.clear();
 					return;
+				}
 			}
 			else if (line.find("client_max_body_size") != std::string::npos) {
-				if (!parseMaxSizeLine(line, server.clientMaxBodySize))
+				if (!parseMaxSizeLine(line, server.clientMaxBodySize)) {
+					servers.clear();
 					return;
+				}
 			}
 			else if (line.find("error_page") != std::string::npos) {
-				if (!parseErrorPagesLine(line, server.errorPages))
+				if (!parseErrorPagesLine(line, server.errorPages)) {
+					servers.clear();
 					return;
+				}
 			}
 			else if (line.find("location /") != std::string::npos) {
-				if (!parseLocation(file, line, server))
+				if (!parseLocation(file, line, server)) {
+					servers.clear();
 					return;
+				}
 			}
 			else if (line.find("}") != std::string::npos) {
-				if (!parseClosedBlockLine(line))
+				if (!parseClosedBlockLine(line)) {
+					servers.clear();
 					return;
+				}
 				servers.push_back(server);
+				break;
+			}
+			else {
+				std::cerr << "Configuration file error in line: " << line << std::endl;
+				servers.clear();
+				return;
 			}
 		}
 	}
