@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 16:14:15 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 16:22:22 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ class ServerConfig
 	public:
 		struct LocationArgs
 		{
-			LocationArgs() noexcept;
+			LocationArgs();
 			std::string path;
 			std::string root;
 			std::string index;
@@ -33,7 +33,7 @@ class ServerConfig
 
 		struct ServerArgs
 		{
-			ServerArgs() noexcept;
+			ServerArgs();
 			int port;
 			std::string serverName;
 			std::string root;

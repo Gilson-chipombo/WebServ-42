@@ -6,22 +6,14 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/22 16:04:16 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:08:01 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/server.hpp"
 
-const std::map<int, std::string> status_messages = {
-    {200, "OK"},
-    {400, "Bad Request"},
-    {403, "Forbidden"},
-    {404, "Not Found"},
-    {405, "Method Not Allowed"},
-    {500, "Internal Server Error"}
-};
+std::map<int, std::string> status_messages;
 
-//Locations Utils
 ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 {
 	std::vector<ServerConfig::LocationArgs> locs = this->config.locations;
@@ -53,11 +45,18 @@ ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 
 std::string Server::serveFile(std::string& filename, int status)
 {
+	status_messages[200] ="OK";
+	status_messages[400] ="Bad Request";
+	status_messages[403] ="Forbidden";
+	status_messages[404] ="Not Found";
+	status_messages[405] ="Method Not Allowed";
+	status_messages[500] ="Internal Server Error";
+	
 	std::ifstream file;
 	std::stringstream buffer;
 	std::stringstream ss;
 
-	file.open(filename);
+	file.open(filename.c_str());
 	if (!file.is_open()) {
 		return serveFile(this->config.errorPages.at(404), 404);
 	}
@@ -76,6 +75,13 @@ std::string Server::serveFile(std::string& filename, int status)
 
 std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 {
+	status_messages[200] ="OK";
+	status_messages[400] ="Bad Request";
+	status_messages[403] ="Forbidden";
+	status_messages[404] ="Not Found";
+	status_messages[405] ="Method Not Allowed";
+	status_messages[500] ="Internal Server Error";
+
 	std::stringstream ss;
 	std::stringstream buffer;
 	DIR *d;

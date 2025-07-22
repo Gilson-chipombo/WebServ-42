@@ -6,14 +6,14 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 16:14:03 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 16:37:54 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "../includes/webserv.hpp"
 # include <cctype>
 
-ServerConfig::LocationArgs::LocationArgs() noexcept: autoindex(false)
+ServerConfig::LocationArgs::LocationArgs(): autoindex(false)
 {
 }
 
@@ -22,20 +22,20 @@ void setDefaultRoot(ServerConfig::LocationArgs &loc, const ServerConfig::ServerA
 	loc.root = config.root;
 }
 
-ServerConfig::ServerArgs::ServerArgs() noexcept
+ServerConfig::ServerArgs::ServerArgs()
 {
-	std::map<int, std::string> defaultErrorPages = {
-		{404, "src/defaultErrorPages/notfound_404.html"},
-		{403, "src/defaultErrorPages/forbidden_403.html"},
-		{500, "src/defaultErrorPages/internalErrorServer_500.html"},
-		{405, "src/defaultErrorPages/methodNotAllowd_405.html"}
-	};
+	std::map<int, std::string> defaultErrorPages;
+	defaultErrorPages[403] = "src/defaultErrorPages/forbidden_403.html";
+	defaultErrorPages[404] = "src/defaultErrorPages/notfound_404.html";
+	defaultErrorPages[405] = "src/defaultErrorPages/methodNotAllowd_405.html";
+	defaultErrorPages[500] = "src/defaultErrorPages/internalErrorServer_500.html";
+	
 	this->errorPages = defaultErrorPages;
 }
 
 void ServerConfig::loadConfig(const std::string configFile)
 {
-	std::ifstream file(configFile);
+	std::ifstream file(configFile.c_str());
 	std::string line;
 	ServerArgs server;
 

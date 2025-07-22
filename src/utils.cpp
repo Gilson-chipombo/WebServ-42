@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 15:59:41 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 16:40:36 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,31 +49,29 @@ std::string Utils::trim(const std::string& str, const std::string& delimiters)
 
 std::string Utils::getContentType(const std::string& filePath)
 {
-	std::map<std::string, std::string> contentTypes =
-	{
-		{".html", "text/html"},
-		{".css", "text/css"},
-		{".js", "application/javascript"},
-		{".json", "application/json"},
-		{".png", "image/png"},
-		{".jpg", "image/jpeg"},
-		{".jpeg", "image/jpeg"},
-		{".gif", "image/gif"},
-		{".bmp", "image/bmp"},
-		{".ico", "image/vnd.microsoft.icon"},
-		{".svg", "image/svg+xml"},
-		{".wav", "audio/wav"},
-		{".mp4", "video/mp4"},
-		{".mp3", "audio/mpeg"},
-		{".ogg", "audio/ogg"},
-		{".webm", "video/webm"},
-		{".ts", "video/mp2t"},
-		{".mov", "video/quicktime"},
-		{".avi", "video/x-msvideo"},
-		{".wmv", "video/x-ms-wmv"},
-		{".m4a", "audio/mp4"},
-		{".webp", "image/webp"}
-	};
+	std::map<std::string, std::string> contentTypes;
+	contentTypes[".html"] = "text/html";
+	contentTypes[".css"] = "text/css";
+	contentTypes[".js"] = "application/javascript";
+	contentTypes[".json"] = "application/json";
+	contentTypes[".png"] = "image/png";
+	contentTypes[".jpg"] = "image/jpeg";
+	contentTypes[".jpeg"] = "image/jpeg";
+	contentTypes[".gif"] = "image/gif";
+	contentTypes[".bmp"] = "image/bmp";
+	contentTypes[".ico"] = "image/vnd.microsoft.icon";
+	contentTypes[".svg"] = "image/svg+xml";
+	contentTypes[".wav"] = "audio/wav";
+	contentTypes[".mp4"] = "video/mp4";
+	contentTypes[".mp3"] = "audio/mpeg";
+	contentTypes[".ogg"] = "audio/ogg";
+	contentTypes[".webm"] = "video/webm";
+	contentTypes[".ts"] = "video/mp2t";
+	contentTypes[".mov"] = "video/quicktime";
+	contentTypes[".avi"] = "video/x-msvideo";
+	contentTypes[".wmv"] = "video/x-ms-wmv";
+	contentTypes[".m4a"] = "audio/mp4";
+	contentTypes[".webp"] = "image/webp";
 
 	std::string extension = filePath.substr(filePath.find_last_of('.'));
 	std::map<std::string, std::string>::iterator it = contentTypes.find(extension);
