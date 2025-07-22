@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 11:17:59 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 16:06:38 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,9 @@ class Server {
         ~Server();
 		void communicate(std::map<int, std::string>* clientBuffers, int caddr_fd);
 		void start();
+		ServerConfig::LocationArgs findLocationPath(std::string& path);
+		std::string serveFile(std::string& filename, int status);
+		std::string serveAutoIndexPage(std::string& dir, int status);
 };
 #endif
 

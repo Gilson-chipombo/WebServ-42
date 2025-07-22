@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 12:54:40 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:20:13 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ void Server::initSocket() {
 
     setsockopt(_server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     if (bind(_server_fd, (struct sockaddr*)&saddr, sizeof(saddr)) < 0) {
-        std::cerr << "Error binding: " << std::endl;
+        std::cerr << "Error binding: "  << _port << std::endl;
         exit(1);
     }
 
@@ -52,12 +52,25 @@ void Server::initSocket() {
 }
 
 
+static void defineVhost(Server * serv)
+{
+    ServerConfig::ServerArgs configs = serv->getServerArgs();
+    std::ofstream etc("/etc/hosts");
+    if (!etc.is_open())
+    {
+        std::cerr << RED << "Error open hosts file configuration and define Virtual Host" << ER << std::endl;
+        return ;
+    }
+    etc << "127.0.0.1: " << configs.serverName << "\n";
+}
+
 Server::Server(const ServerConfig::ServerArgs& config)
 {
     this->config = config;
-	this->_port = config.port;
-	this->_server_fd = -1;
-	this->_running = false;
+    this->_port = config.port;
+    this->_server_fd = -1;
+    this->_running = false;
+    defineVhost(this);
 }
 
 static size_t getContentLength(std::string& content)
