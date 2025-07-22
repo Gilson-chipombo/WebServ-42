@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 11:17:59 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:30:43 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@ class Server {
         int _server_fd;
         int _epoll_fd;
         int nfds;
+        int status;
         bool _running;
         std::string method;
         std::string path;
@@ -46,6 +47,7 @@ class Server {
         std::string generateHttpResponse (int status, const std::string& content);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         int getServerFd(void);
+        void setStatus(int _status);
         ServerConfig::ServerArgs getServerArgs(void);
         std::string getPath(void);
         ~Server();

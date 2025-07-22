@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 11:19:06 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 17:30:46 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 int Server::getServerFd(void){ return this->_server_fd;};
 std::string Server::getPath(void){return path;};
 ServerConfig::ServerArgs Server::getServerArgs(void) { return this->config;};
+void Server::setStatus(int _status){ status = _status; };
 
 
 void Server::run()
@@ -51,6 +52,19 @@ void Server::initSocket() {
     std::cout << WHITE << "Server initialized on port " << YELLOW <<  _port << ER << std::endl;
 }
 
+static void defineVhost(Server * serv)
+{
+    ServerConfig::ServerArgs configs = serv->getServerArgs();
+
+    std::ofstream etc("/etc/hosts");
+    
+    if (!etc.is_open())
+    {
+        std::cerr << RED << "Error open hosts file configuration and define Virtual Host" << ER << std::endl;
+        return ;
+    }
+    etc << "127.0.0.1: " << configs.serverName << "\n"; 
+}
 
 Server::Server(const ServerConfig::ServerArgs& config)
 {
@@ -58,6 +72,7 @@ Server::Server(const ServerConfig::ServerArgs& config)
 	this->_port = config.port;
 	this->_server_fd = -1;
 	this->_running = false;
+    defineVhost(this);
 }
 
 static size_t getContentLength(std::string& content)
@@ -106,7 +121,8 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
         if (content.length() >= total)
         {
             parseHttpRequest(content, caddr_fd);
-            std::string response = generateHttpResponse(200, content);
+            status = 200;
+            std::string response = generateHttpResponse(status, content);
             send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
             clientBuffers->erase(caddr_fd);
             shutdown(caddr_fd, SHUT_RDWR);
