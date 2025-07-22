@@ -6,14 +6,14 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 15:58:51 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 16:14:03 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "../includes/webserv.hpp"
 # include <cctype>
 
-ServerConfig::LocationArgs::LocationArgs(): autoindex(false)
+ServerConfig::LocationArgs::LocationArgs() noexcept: autoindex(false)
 {
 }
 
@@ -22,7 +22,7 @@ void setDefaultRoot(ServerConfig::LocationArgs &loc, const ServerConfig::ServerA
 	loc.root = config.root;
 }
 
-ServerConfig::ServerArgs::ServerArgs()
+ServerConfig::ServerArgs::ServerArgs() noexcept
 {
 	std::map<int, std::string> defaultErrorPages = {
 		{404, "src/defaultErrorPages/notfound_404.html"},
