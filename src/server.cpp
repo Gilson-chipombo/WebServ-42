@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/22 17:36:03 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/22 19:31:15 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ static void defineVhost(Server * serv)
     std::ofstream etc("/etc/hosts");
     if (!etc.is_open())
     {
-        std::cerr << RED << "Error open hosts file configuration and define Virtual Host" << ER << std::endl;
+        Announcer::warning("Server", "Virtual host not defined");
         return ;
     }
     etc << "127.0.0.1: " << configs.serverName << "\n";

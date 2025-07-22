@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   generateHttpResponse.cpp                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/22 17:21:01 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/22 19:12:40 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
