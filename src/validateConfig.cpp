@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 15:25:25 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/23 13:20:46 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -272,6 +272,36 @@ bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowe
 		allowedMethodsVar.push_back(value);
 	}
 	
+	return true;
+}
+
+bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server)
+{
+	std::string directive;
+	std::string status;
+	std::string root;
+	std::stringstream ss(line);
+
+	ss >> directive;
+	if (directive != "upload") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> status;
+	if (status != "on" && status != "off") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> root;
+	if (Utils::checkTypePath(root) != 0 || !Utils::isValidPath(root.c_str()) || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	server.uploadAuthorization = (status == "on") ? true : false;
+	server.storageLocation = root;
+
 	return true;
 }
 

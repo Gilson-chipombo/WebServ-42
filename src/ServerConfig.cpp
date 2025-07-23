@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 17:21:20 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/23 14:53:46 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@ ServerConfig::ServerArgs::ServerArgs()
 	defaultErrorPages[500] = "src/defaultErrorPages/internalErrorServer_500.html";
 	
 	this->errorPages = defaultErrorPages;
+	this->uploadAuthorization = false;
 }
 
 void ServerConfig::loadConfig(const std::string configFile)
@@ -94,6 +95,12 @@ void ServerConfig::loadConfig(const std::string configFile)
 			}
 			else if (line.find("error_page") != std::string::npos) {
 				if (!parseErrorPagesLine(line, server.errorPages)) {
+					servers.clear();
+					return;
+				}
+			}
+			else if (line.find("upload") != std::string::npos) {
+				if (!parseUploadLine(line, server)) {
 					servers.clear();
 					return;
 				}
