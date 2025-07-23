@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 08:24:27 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/23 18:53:36 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/23 19:46:30 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,72 +65,3 @@ void handlePost(std::stringstream* requisition, Server * serv, std::string ctLin
     }
     return ;
 }
-
-
-/*
-void Server::parseMultipartFormData(const std::string& body, const std::string& boundary) {
-        std::string boundary_start = "--" + boundary;
-        std::string boundary_end = "--" + boundary + "--";
-        size_t pos = 0;
-        std::stringstream response;
-
-        std::cout << "Parsing multipart, boundary: " << boundary << std::endl;
-
-        while (pos != std::string::npos) {
-            pos = body.find(boundary_start, pos);
-            pos += boundary_start.length() + 2; // Pular boundary e \r\n
-
-            size_t end_pos = body.find(boundary_start, pos);
-            if (end_pos == std::string::npos) end_pos = body.find(boundary_end, pos);
-            if (end_pos == std::string::npos) {
-                response << "Erro: Fim do boundary não encontrado\n";
-                break;
-            }
-
-            std::string part = body.substr(pos, end_pos - pos - 2); // Remover \r\n final
-            size_t content_start = part.find("\r\n\r\n");
-            if (content_start == std::string::npos) {
-                response << "Erro: Parte malformada\n";
-                continue;
-            }
-
-           
-            std::istringstream part_stream(part.substr(0, content_start));  // Parsear cabeçalhos da parte
-            std::string line, filename, content_type, name;
-            while (std::getline(part_stream, line) && line != "\r" && !line.empty()) {
-                if (line.find("Content-Disposition") != std::string::npos) {
-                    size_t name_pos = line.find("name=\"");
-                    if (name_pos != std::string::npos)
-                        name = line.substr(name_pos + 6, line.find("\"", name_pos + 6) - name_pos - 6);
-                    size_t fname_pos = line.find("filename=\"");
-                    if (fname_pos != std::string::npos)
-                        filename = line.substr(fname_pos + 10, line.find("\"", fname_pos + 10) - fname_pos - 10);
-                } else if (line.find("Content-Type") != std::string::npos) {
-                    content_type = line.substr(line.find(": ") + 2);
-                    if (!content_type.empty() && content_type.back() == '\r')
-                        content_type.pop_back();
-                }
-            }
-
-            // Extrair conteúdo binário
-            content_start += 4; // Pular \r\n\r\n
-            std::string content = part.substr(content_start);
-
-            // Salvar arquivo
-            if (!filename.empty()) {
-              
-                std::ofstream out_file("Uploads/" + filename, std::ios::binary);
-                if (out_file) {
-                    out_file.write(content.c_str(), content.length());
-                    out_file.close();
-                    response << "Arquivo salvo: " << filename << "\n";
-                } else
-                    response << "Erro ao salvar arquivo: " << filename << " (" << strerror(errno) << ")\n";
-            } else
-                response << "Campo: " << name << ", Valor: " << content << "\n";
-            pos = end_pos;
-        }
-       std::cout << response.str();
-    }
-
-    */
