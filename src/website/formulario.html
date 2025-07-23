@@ -233,11 +233,7 @@
                     <h1>Cadastro</h1>
                     <p>Preencha seus dados pessoais</p>
                 </div>
-                <form action="#" method="POST" enctype="multipart/form-data">
-                    <input type="file" name="ficheiro" required>
-                    <button type="submit">Enviar</button>
-                    </form>
-                <form id="userForm" method="POST" enctype="multipart/form-data" action="/site.html">
+                <form id="userForm" method="POST" enctype="multipart/form-data" action="#">
                     <div class="form-group">
                         <label for="nome">Nome Completo</label>
                         <input 
@@ -265,23 +261,23 @@
                             required
                         >
                     </div>
-
+                <!--
+                     <form action="#" method="POST" enctype="multipart/form-data">
+                        <input type="file" name="ficheiro" required>
+                        <button type="submit">Enviar</button>
+                    </form>
+                -->                 
                     <div class="form-group">
                         <label for="file">Upload</label>
                         <input 
                             type="file" 
-                            name="file" 
-                            id="file"
+                            name="ficheiro" 
                             placeholder="Escolhe um arquivo"
                             required
                         >
                     </div>
-                    <input 
-                        type="file" 
-                        id="arquivo" 
-                        name="arquivo"
-                        required
-                    >
+            
+                
                     <a href="site.html">
                             <button type="submit" class="btn-submit">
                             Enviar Dados
