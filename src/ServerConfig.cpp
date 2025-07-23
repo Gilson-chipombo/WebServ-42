@@ -6,14 +6,14 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/23 14:53:46 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/23 16:20:21 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "../includes/webserv.hpp"
 # include <cctype>
 
-ServerConfig::LocationArgs::LocationArgs(): autoindex(false)
+ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false)
 {
 }
 

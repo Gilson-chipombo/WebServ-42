@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/23 13:21:13 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/23 16:22:39 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,8 @@ class ServerConfig
 			std::string root;
 			std::string index;
 			bool autoindex;
+			bool isCgi;
+			std::string cgiExtension;
 			std::vector<std::string> allowedMethods;
 		};
 
@@ -64,4 +66,5 @@ bool parseAutoindexLine(std::string& line, bool& autoindexVar);
 bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar);
 bool parseClosedBlockLine(const std::string& line);
 bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server);
+bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar);
 # endif

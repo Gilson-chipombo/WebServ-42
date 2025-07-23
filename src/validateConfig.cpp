@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/23 13:20:46 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/23 16:21:03 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -305,6 +305,28 @@ bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server)
 	return true;
 }
 
+bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
+{
+	std::string directive;
+	std::string value;
+	std::stringstream ss(line);
+
+	ss >> directive;
+	if (directive != "cgi_extension") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (value != ".cgi" || !ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	extensionVar = value;
+
+	return true;
+}
+
 bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config)
 {
 	ServerConfig::LocationArgs location = ServerConfig::LocationArgs();
@@ -333,6 +355,11 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 		else if (line.find("allowed_methods") != std::string::npos) {
 			if (!parseAllowedMehtodsLine(line, location.allowedMethods))
 				return false;
+		}
+		else if (line.find("cgi_extension") != std::string::npos) {
+			if (!parseCgiExtensionLine(line, location.cgiExtension))
+				return false;
+			location.isCgi = true;
 		}
 		else if (line.find("}") != std::string::npos) {
 			break;
