@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 12:39:02 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/23 15:26:01 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,11 +43,12 @@ void handleClients(std::map<int, Server*> servs)
     int epollFd = createEpollInstance(servs);
     std::map<int, std::string> clientBuffers;
     struct epoll_event events[MAX_EVENTS];
+    char buf[BUFFER_SIZE];
     size_t nfds;
     
     while (true)
     {
-            nfds = epoll_wait(epollFd, events, MAX_EVENTS, -1);
+        nfds = epoll_wait(epollFd, events, MAX_EVENTS, -1);
 
         for (size_t i = 0; i < nfds; ++i)
         {
@@ -55,7 +56,11 @@ void handleClients(std::map<int, Server*> servs)
             for (std::map<int, Server*>::iterator server = servs.begin(); server != servs.end(); server++)
             {
                 if (caddr_fd == server->first)
+                {
+                    read(server->first, &buf, BUFFER_SIZE);
+                    std::cout << WHITE << "SMS " << buf << std::endl;
                     newClient(epollFd, caddr_fd);
+                }
                 else if (events[i].events & EPOLLIN)
                     server->second->communicate(&clientBuffers, caddr_fd);
                 else if (events[i].events & EPOLLERR)
