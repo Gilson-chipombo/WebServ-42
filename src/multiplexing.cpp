@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:52:57 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 10:28:45 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/23 12:36:23 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@ int createEpollInstance(std::map<int, Server*> servs)
         }
         catch(const std::exception& e)
         {
-            std::cerr << e.what() << '\n';
+            Announcer::error("Server", std::string(e.what()) + "\n");
         }
     }
     

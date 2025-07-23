@@ -6,9 +6,11 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 19:28:46 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/23 08:49:12 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+
 
 #ifndef WEBSERV_HPP
 #define WEBSERV_HPP
@@ -39,6 +41,7 @@
 #include "announcer.hpp"
 
 class Server;
+extern std::ostringstream out;
 
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);

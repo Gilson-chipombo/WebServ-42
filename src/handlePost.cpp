@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   handlePost.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 08:24:27 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/22 17:05:28 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/23 10:06:48 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ void handlePost(std::stringstream* requisition, Server * serv, std::string ctLin
             file.write(body.c_str(), body.length());
             file.close();
         } else {
-            std::cerr << "Erro ao abrir arquivo para escrita" << std::endl;
+            Announcer::error("Server", "Erro ao abrir arquivo para escrita");
         }
     }
     return ;

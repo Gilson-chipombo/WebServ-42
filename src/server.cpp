@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/22 19:31:15 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/23 11:59:16 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,14 +17,35 @@ std::string Server::getPath(void){return path;};
 ServerConfig::ServerArgs Server::getServerArgs(void) { return this->config;};
 void Server::setStatus(int _status){ status = _status; };
 
+int Server::getClient(int client)
+{
+    for (size_t i = 0; i < _client_fds.size(); i++)
+        if(_client_fds[i] == client)
+             return 1;
+    return 0;
+    
+};
+
+int Server::setClient(int client)
+{
+    for (size_t i = 0; i < _client_fds.size(); i++)
+        if(_client_fds[i] == client)
+             return 0;
+    _client_fds.push_back(client);
+    return 1;
+    
+};
+
 
 void Server::run()
 {
     if (listen(_server_fd, 10) < 0) {
-        std::cerr << "Error in listen: " << std::endl;
-        exit(1);
+        Announcer::error("Server", "Error in listen");
+        return ;
     }
-    std::cout << WHITE << "Server running on port "<< YELLOW << _port << ER << std::endl;
+    out.str("");
+    out << "Server running on port "  << _port;
+    Announcer::success("Server", out.str());
 }
 
 void Server::initSocket() {
@@ -38,18 +59,16 @@ void Server::initSocket() {
     _server_fd = socket(saddr.sin_family, SOCK_STREAM, 0);
     if (_server_fd < 0)
     {
-        std::cerr << "Errr creating socket server: " << std::endl;
-        exit(1);
+        Announcer::error("Server", "Creating socket server");
+        return ; 
     }
     setNonBlocking(_server_fd);
 
     setsockopt(_server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     if (bind(_server_fd, (struct sockaddr*)&saddr, sizeof(saddr)) < 0) {
-        std::cerr << "Error binding: "  << _port << std::endl;
-        exit(1);
+        Announcer::error("Server", "Binding fail");
+        return ;
     }
-
-    std::cout << WHITE << "Server initialized on port " << YELLOW <<  _port << ER << std::endl;
 }
 
 
@@ -94,17 +113,21 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
     char buffer[BUFFER_SIZE];
 
     ssize_t r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
-    if (r_bytes == 0) {
-        std::cout << "Client [" << caddr_fd << "] disconnected" << std::endl;
-        close(caddr_fd);
-        clientBuffers->erase(caddr_fd);
-    }
-    else if (r_bytes < 0) {
-        if (errno != EAGAIN && errno != EWOULDBLOCK)
-            std::cerr << "Error reading from client [" << caddr_fd << "]" << std::endl;
-        return ;
-    }
-    (*clientBuffers)[caddr_fd].append(buffer, r_bytes);
+    // if (r_bytes == 0) {
+    //     out.str("");
+    //     out << "Client [" << caddr_fd << "] disconnected";
+    //     Announcer::info("Server", out.str());
+    //     close(caddr_fd);
+    //     clientBuffers->erase(caddr_fd);
+    // }
+    // else if (r_bytes < 0) {
+    //     out.str("");
+    //     out << "Reading from client [" << caddr_fd << "] fail";
+    //     Announcer::error("Server", out.str());
+    //     return ;
+    // }
+    if (r_bytes > 0 )
+        (*clientBuffers)[caddr_fd].append(buffer, r_bytes);
     std::memset(buffer, 0, BUFFER_SIZE);
 }
 

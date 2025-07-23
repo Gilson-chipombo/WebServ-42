@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 17:42:30 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/23 10:21:08 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 
 	if (!file.good())
 	{
-		std::cerr << "Error opening configuration file\n";
+		Announcer::error("Server-Configuration","Opening configuration file");
 		return;
 	}
 
@@ -113,7 +113,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 				break;
 			}
 			else {
-				std::cerr << "Configuration file error in line: " << line << std::endl;
+				Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 				servers.clear();
 				return;
 			}

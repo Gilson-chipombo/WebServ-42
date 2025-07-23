@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 08:24:27 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/22 19:15:08 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/23 08:10:48 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,11 +29,9 @@ void handleDelete(Server * serv, std::string path)
     ServerConfig::ServerArgs serverConfig = serv->getServerArgs();
     std::string location = getLocation(path, serverConfig);
 
-    std::cout << RED << "Handle Delete" << ER << std::endl; 
     for (size_t i = 0; i < serverConfig.locations.size(); i++)
     {
         struct ServerConfig::LocationArgs local = serverConfig.locations[i]; 
-        std::cout << YELLOW << "Location Defined:" << local.path << " Compare with " << location << ER << std::endl; 
         
         if(local.path == location)
         {
@@ -45,17 +43,16 @@ void handleDelete(Server * serv, std::string path)
                     if (access(path.c_str(), F_OK) == 0)
                         std::remove(path.c_str());
                     else
-                         std::cout << RED << "file not exist" << ER << std::endl;
+                        Announcer::info("Conf-File", "File not exist");
                     serv->setStatus(200);
                     return ;
                 }
             }
-            std::cout << "Forbidden Method" << std::endl;
+            Announcer::info("Conf-File", "Forbidden DELETE Method in " + local.path);
             serv->setStatus(403);
         }
     }
-    std::cout << RED << "NO Location Defined" << ER << std::endl;
-
+    Announcer::info("Conf-File", "NO Location Defined");
     // generateHttpResponse(404, "not found");
     return ;
 }

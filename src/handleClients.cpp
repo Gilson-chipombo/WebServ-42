@@ -3,26 +3,40 @@
 /*                                                        :::      ::::::::   */
 /*   handleClients.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 12:39:02 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/23 12:33:41 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/webserv.hpp"
 
-void newClient(int epollFd, int _server_fd)
+static int checkClients(int client, std::vector<int> clients)
+{
+    for (std::vector<int>::iterator it = clients.begin(); it != clients.end(); it++)
+        if (*it == client)
+            return 1;
+    return 0;
+}
+
+void newClient(int epollFd, int _server_fd, std::vector<int>* clients)
 {
     try
     {
         int client_fd = acceptClient(_server_fd);
         addEpollInstance(epollFd, client_fd);
-        std::cout << "New connection accepted (fd: " << client_fd << ")" << std::endl;
+        if(!checkClients(client_fd, *clients))
+        {
+            clients->push_back(client_fd);
+            out.str("");
+            out << "New connection accepted [" << client_fd << "]";
+            Announcer::info("Server", out.str());
+        }
     }
     catch(const std::exception& e)
     {
-        std::cerr << e.what() << '\n';
+        Announcer::error("Server", std::string(e.what()) + "\n");
     }
 }
 
@@ -40,30 +54,43 @@ int acceptClient(int serverFd)
 
 void handleClients(std::map<int, Server*> servs)
 {
-    int epollFd = createEpollInstance(servs);
     std::map<int, std::string> clientBuffers;
+    std::pair<int, Server*> serv;
+    std::vector<int> clients;
+    int epollFd = createEpollInstance(servs);
     struct epoll_event events[MAX_EVENTS];
+    bool isServerSocket;
     size_t nfds;
+    int caddr_fd;
     
     while (true)
     {
-            nfds = epoll_wait(epollFd, events, MAX_EVENTS, -1);
-
+        nfds = epoll_wait(epollFd, events, MAX_EVENTS, -1);
         for (size_t i = 0; i < nfds; ++i)
         {
-            int caddr_fd = events[i].data.fd;
+            caddr_fd = events[i].data.fd;
+            isServerSocket = false;
             for (std::map<int, Server*>::iterator server = servs.begin(); server != servs.end(); server++)
             {
                 if (caddr_fd == server->first)
-                    newClient(epollFd, caddr_fd);
-                else if (events[i].events & EPOLLIN)
-                    server->second->communicate(&clientBuffers, caddr_fd);
-                else if (events[i].events & EPOLLERR)
                 {
-                    std::cerr << WHITE << "Error on socket [" << events[i].data.fd << "]" << ER << std::endl;
-                    close(events[i].data.fd);
-                    clientBuffers.erase(events[i].data.fd);
+                    serv = *server;
+                    newClient(epollFd, caddr_fd, &clients);
+                    isServerSocket = true;
+                    // Announcer::debug("Handle-Clients", "Creating new client success");
+                    break;
                 }
+            }
+            if (isServerSocket) break;
+            if ((events[i].events & EPOLLIN))
+                serv.second->communicate(&clientBuffers, caddr_fd);
+            else if ((events[i].events & EPOLLERR))
+            {
+                out.str("");
+                out << "Error on socket [" << events[i].data.fd << "]" << std::endl;
+                Announcer::error("Webserver", out.str());
+                close(events[i].data.fd);
+                clientBuffers.erase(events[i].data.fd);
             }
         }
     }
