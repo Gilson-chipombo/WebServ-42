@@ -233,7 +233,8 @@
                     <h1>Cadastro</h1>
                     <p>Preencha seus dados pessoais</p>
                 </div>
-                <form id="userForm" method="POST" enctype="multipart/form-data" action="/site.html">
+                <!--enctype="multipart/form-data"-->
+                <form id="userForm" method="POST" enctype="text/plain" action="/site.html">
                     
                     <div class="form-group">
                         <label for="file">Upload</label>
@@ -244,7 +245,7 @@
                             required
                         >
                     </div>
-
+                    
                     <div class="form-group">
                         <label for="nome">Nome Completo</label>
                         <input 
