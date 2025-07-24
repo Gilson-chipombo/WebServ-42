@@ -3,12 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/21 11:34:16 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/24 17:13:12 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+
 
 #ifndef WEBSERV_HPP
 #define WEBSERV_HPP
@@ -36,8 +38,10 @@
 #include <map>
 #include "Utils.hpp"
 #include "../includes/server.hpp"
+#include "announcer.hpp"
 
 class Server;
+extern std::ostringstream out;
 
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);
@@ -46,6 +50,7 @@ void handleClients(std::map<int, Server*> servs);
 int acceptClient(int serverFd);
 int createEpollInstance( std::map<int, Server*> servs);
 void addEpollInstance(int epollFd, int addToFd);
-void handlePost(std::stringstream* requisition, Server * serv, std::string ctLine, std::string buffer_client);
+void handlePost(Server * serv, std::string ctLine, std::string buffer_client);
+void handleDelete(Server * serv, std::string path);
 
 # endif

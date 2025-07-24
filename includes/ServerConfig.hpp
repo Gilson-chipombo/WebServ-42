@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 16:22:22 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/23 16:22:39 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,8 @@ class ServerConfig
 			std::string root;
 			std::string index;
 			bool autoindex;
+			bool isCgi;
+			std::string cgiExtension;
 			std::vector<std::string> allowedMethods;
 		};
 
@@ -39,6 +41,8 @@ class ServerConfig
 			std::string root;
 			std::string index;
 			size_t clientMaxBodySize;
+			bool uploadAuthorization;
+			std::string storageLocation;
 			std::vector<LocationArgs> locations;
 			std::map<int, std::string> errorPages;
 		};
@@ -61,4 +65,6 @@ bool parseLocationPathLine(std::string &line, std::string& pathVar);
 bool parseAutoindexLine(std::string& line, bool& autoindexVar);
 bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar);
 bool parseClosedBlockLine(const std::string& line);
+bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server);
+bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar);
 # endif

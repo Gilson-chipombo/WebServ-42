@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 16:10:26 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:53:32 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,6 @@
 
 namespace Utils
 {
-	std::vector<std::string> split(const std::string& str, const std::string& delimiter);
 	std::string trim(const std::string& str, const std::string& delimiters);
 	std::string getContentType(const std::string& filePath);
 	template <typename T>
@@ -37,6 +36,7 @@ namespace Utils
 	bool isWord(const std::string &str);
 	bool isValidPath(const char *path);
 	bool isValidUrl(const std::string &str);
+	bool isValidBinary(const char *filename);
 }
 
 # endif

@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/22 17:21:01 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 17:14:35 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,9 @@ std::string Server::serveFile(std::string& filename, int status)
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
 	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
-	<< "Host: webserver.com" << "\r\n"
+	<< "Connection: keep-alive" << "\r\n"
+    << "Keep-Alive: timeout=120, max=100"
+    << "Host: webserver.com" << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -108,6 +110,8 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
 	<< "Content-Type: text/html\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
+    << "Connection: keep-alive" << "\r\n"
+    << "Keep-Alive: timeout=60, max=100"
 	<< "Host: webserver.com" << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
@@ -115,15 +119,62 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	return ss.str();
 }
 
+std::string Server::handleCgi(std::string& path)
+{	
+	int pipefd[2];
+	pid_t cpid;
+	std::stringstream ss;
+	
+	if (!Utils::isValidBinary(path.c_str()))
+		return serveFile(this->config.errorPages[404], 404);
+
+	if (pipe(pipefd) == -1)
+		return serveFile(this->config.errorPages[500], 500);
+	
+	cpid = fork();
+	if (cpid == -1)
+		return serveFile(this->config.errorPages[500], 500);
+	
+	std::string execPath = (path[0] != '/') ? "./" + path : "." + path;
+	if (cpid == 0) {
+		dup2(pipefd[1], STDOUT_FILENO);
+		close(pipefd[1]);
+		close(pipefd[0]);
+		
+		char *argv[] = {
+			(char *)execPath.c_str(),
+			NULL
+		};
+		char *envp[] = {NULL};
+
+		execve(argv[0], argv, envp);
+		exit(1);
+	} else {
+		close(pipefd[1]);
+		char buffer[4096];
+		ssize_t bytesRead;
+		
+		while ((bytesRead = read(pipefd[0], buffer, sizeof(buffer))) > 0) {
+			ss.write(buffer, bytesRead);
+		}
+		close(pipefd[0]);
+	}
+
+	return ss.str();
+}
+
 std::string Server::generateHttpResponse (int status, const std::string& content)
 {
     (void) content;
 	ServerConfig::LocationArgs route = findLocationPath(path);
-    
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);
-	std::string dirFileRequest = route.root + "/" + request;
+	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
 	
+	if (route.isCgi) {
+		return handleCgi(dirFileRequest);
+	}
+
 	if (path == route.path) {
 		std::string indexFile = route.root + "/" + route.index;
 		if (Utils::checkTypePath(indexFile) == 1) {

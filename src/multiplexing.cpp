@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   multiplexing.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:52:57 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/21 10:28:45 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:55:47 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@ int createEpollInstance(std::map<int, Server*> servs)
         }
         catch(const std::exception& e)
         {
-            std::cerr << e.what() << '\n';
+            Announcer::error("Server", std::string(e.what()) + "\n");
         }
     }
     

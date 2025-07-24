@@ -6,31 +6,11 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 16:40:36 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:56:45 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "../includes/Utils.hpp"
-
-std::vector<std::string> Utils::split(const std::string& str, const std::string& delimiter)
-{
-	std::vector<std::string> tab;
-	size_t posStr;
-	size_t count = 0;
-	std::string splitItem;
-
-	while ((posStr = str.find(delimiter, count)) != std::string::npos) {
-		splitItem = str.substr(count, posStr - count);
-		tab.push_back(splitItem);
-		count = posStr + delimiter.length();
-	}
-
-	splitItem = str.substr(count);
-	if (!splitItem.empty())
-		tab.push_back(splitItem);
-		
-	return (tab);
-}
 
 std::string Utils::trim(const std::string& str, const std::string& delimiters)
 {
@@ -106,6 +86,16 @@ bool Utils::isValidFile(const char *filename)
 		return false;
 	
 	file.close();
+	return true;
+}
+
+bool Utils::isValidBinary(const char *filename)
+{
+	if (access(filename, F_OK) != 0)
+		return false;
+	if (access(filename, X_OK) != 0)
+		return false;
+	
 	return true;
 }
 

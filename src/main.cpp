@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 16:14:43 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:55:01 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ int	main(int ac, char **av)
 {	
 	if (ac != 2)
 	{
-		std::cerr << "Usage: ./webserv server_config/nameFile.conf" << std::endl;
+		Announcer::error("Webserv", "Usage: ./webserv server_config/nameFile.conf");
 		return 1;
 	}
 	
@@ -25,14 +25,17 @@ int	main(int ac, char **av)
 	std::vector<ServerConfig::ServerArgs> servers = config.getAllServers();
 	std::map<int, Server*> servs;
 	
-	std::cout << "Number Serves: " << servers.size() << std::endl;
-
+	out << "Number Serves: " << servers.size();
+	Announcer::info("Webserv", out.str());
+	out.str("");
+	
 	for (size_t i = 0; i < servers.size(); i++){
 		Server *server = new Server(servers[i]);
 		server->start();
 		servs[server->getServerFd()] = server;
 	}
-	handleClients(servs);
+	if (servers.size() != 0)
+		handleClients(servs);
 	
     return 0;
 }

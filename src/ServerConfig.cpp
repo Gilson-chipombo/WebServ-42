@@ -6,14 +6,14 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/22 17:21:20 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:56:33 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "../includes/webserv.hpp"
 # include <cctype>
 
-ServerConfig::LocationArgs::LocationArgs(): autoindex(false)
+ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false)
 {
 }
 
@@ -31,6 +31,7 @@ ServerConfig::ServerArgs::ServerArgs()
 	defaultErrorPages[500] = "src/defaultErrorPages/internalErrorServer_500.html";
 	
 	this->errorPages = defaultErrorPages;
+	this->uploadAuthorization = false;
 }
 
 void ServerConfig::loadConfig(const std::string configFile)
@@ -41,7 +42,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 
 	if (!file.good())
 	{
-		std::cerr << "Error opening configuration file\n";
+		Announcer::error("Server-Configuration","Opening configuration file");
 		return;
 	}
 
@@ -98,6 +99,12 @@ void ServerConfig::loadConfig(const std::string configFile)
 					return;
 				}
 			}
+			else if (line.find("upload") != std::string::npos) {
+				if (!parseUploadLine(line, server)) {
+					servers.clear();
+					return;
+				}
+			}
 			else if (line.find("location /") != std::string::npos) {
 				if (!parseLocation(file, line, server)) {
 					servers.clear();
@@ -113,7 +120,7 @@ void ServerConfig::loadConfig(const std::string configFile)
 				break;
 			}
 			else {
-				std::cerr << "Configuration file error in line: " << line << std::endl;
+				Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 				servers.clear();
 				return;
 			}
