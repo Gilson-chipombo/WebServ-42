@@ -6,13 +6,13 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 08:24:27 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 15:33:06 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:24:26 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/webserv.hpp"
 
-void handlePost(std::stringstream* requisition, Server* serv, std::string ctLine, std::string buffer_client)
+void handlePost(Server* serv, std::string ctLine, std::string buffer_client)
 {
     std::string contentType;
     std::string Type;
@@ -22,7 +22,7 @@ void handlePost(std::stringstream* requisition, Server* serv, std::string ctLine
     element >> contentType >> Type >> aux;
     std::cout << WHITE << ctLine;
 
-    (void)requisition;
+    //(void)requisition;
     if (contentType == "multipart/form-data;")
     {
         std::string boundary = "--" + Type.substr(Type.find("=") + 1);
