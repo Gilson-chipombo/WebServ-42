@@ -3,14 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/21 13:01:33 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/21 13:01:38 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/23 08:47:43 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/webserv.hpp"
+
+std::ostringstream out;
 
 void setNonBlocking(int fd)
 {

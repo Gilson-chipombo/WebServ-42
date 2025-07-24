@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/23 16:21:03 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:57:00 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,13 +20,13 @@ bool parseServerLine(const std::string& line)
 
 	ss >> server;
 	if (server != "server") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> brackets;
 	if (brackets != "{" || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	return true;
@@ -41,19 +41,19 @@ bool parsePortLine(const std::string& line, int& portVar)
 
 	ss >> listen;
 	if (listen != "listen") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> portValue;
 	if (ss.fail() || portValue < 1 || portValue > 65535) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> semicolon;
 	if (semicolon != ";" || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;	
 	}
 
@@ -70,13 +70,13 @@ bool parseServerNameLine(std::string &line, std::string& nameVar)
 	
 	ss >> key;
 	if (key != "server_name") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
 	if (!Utils::isWord(value) || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	nameVar = value;
@@ -93,13 +93,13 @@ bool parseRootLine(std::string &line, std::string& rootVar)
 	
 	ss >> key;
 	if (key != "root") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
 	if (Utils::checkTypePath(value) != 0 || !Utils::isValidPath(value.c_str()) || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	rootVar = value;
@@ -117,19 +117,19 @@ bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverEr
 	
 	ss >> directive;
 	if (directive != "error_page") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	
 	ss >> statusCode;
 	if (ss.fail()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> file;
 	if (Utils::checkTypePath(file) != 1 || !Utils::isValidFile(file.c_str()) || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	serverErrorPages[statusCode] = file;
@@ -146,13 +146,13 @@ bool parseIndexLine(std::string& line, std::string& indexVar)
 
 	ss >> key;
 	if (key != "index") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
 	if (!ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	indexVar = value;
@@ -169,13 +169,13 @@ bool parseMaxSizeLine(std::string& line, size_t& var)
 
 	ss >> directive;
 	if (directive != "client_max_body_size") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
 	if (ss.fail() || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	var = value;
@@ -192,19 +192,19 @@ bool parseLocationPathLine(std::string &line, std::string& pathVar)
 	
 	ss >> directive;
 	if (directive != "location") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
 	if (!Utils::isValidUrl(value)) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	
 	ss >> brackets;
 	if (brackets != "{" || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	pathVar = value;
@@ -219,7 +219,7 @@ bool parseClosedBlockLine(const std::string& line)
 
 	ss >> brackets;
 	if (brackets != "}" || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	
@@ -235,13 +235,13 @@ bool parseAutoindexLine(std::string& line, bool& autoindexVar)
 	
 	ss >> directive;
 	if (directive != "autoindex") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
 	if ((value != "on" && value != "off") || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	autoindexVar = (value == "on") ? true : false;
@@ -258,7 +258,7 @@ bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowe
 
 	ss >> directive;
 	if (directive != "allowed_methods") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	
@@ -266,7 +266,7 @@ bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowe
 	{
 		ss >> value;
 		if (value != "GET" && value != "POST" && value != "DELETE") {
-			std::cerr << "Configuration file error in line: " << line << std::endl;
+			Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 			return false;
 		}
 		allowedMethodsVar.push_back(value);
@@ -365,7 +365,7 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 			break;
 		}
 		else {
-			std::cerr << "Configuration file error in line: " << line << std::endl;
+			Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 			return false;
 		}
 	}
