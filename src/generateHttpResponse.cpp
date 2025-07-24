@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/23 14:38:35 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/24 15:49:50 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,7 +123,7 @@ std::string Server::generateHttpResponse (int status, const std::string& content
 {
     (void) content;
 	ServerConfig::LocationArgs route = findLocationPath(path);
-    
+    Utils::print("Requesicao: ", path);
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);
 	std::string dirFileRequest = route.root + "/" + request;

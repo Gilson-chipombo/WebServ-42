@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/16 08:24:27 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 15:02:36 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/24 15:33:06 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,7 @@ void handlePost(std::stringstream* requisition, Server* serv, std::string ctLine
                 idade = content;
             pos = next_boundary;
             std::cout << "Nome recebido: " << nome << "\n\n\n\n" << std::endl;
-        std::cout << "Idade recebida: " << idade << "\n\n\n\n" << std::endl;
+            std::cout << "Idade recebida: " << idade << "\n\n\n\n" << std::endl;
         }
     }
     return;
