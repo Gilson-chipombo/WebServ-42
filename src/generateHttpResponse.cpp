@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/24 10:41:39 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:40:37 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,9 @@ std::string Server::serveFile(std::string& filename, int status)
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
 	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
-	<< "Host: webserver.com" << "\r\n"
+	<< "Connection: keep-alive" << "\r\n"
+    << "Keep-Alive: timeout=120, max=100"
+    << "Host: webserver.com" << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -108,6 +110,8 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
 	<< "Content-Type: text/html\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
+    << "Connection: keep-alive" << "\r\n"
+    << "Keep-Alive: timeout=60, max=100"
 	<< "Host: webserver.com" << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
@@ -163,7 +167,7 @@ std::string Server::generateHttpResponse (int status, const std::string& content
 {
     (void) content;
 	ServerConfig::LocationArgs route = findLocationPath(path);
-    
+    Utils::print("Requesicao: ", path);
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;

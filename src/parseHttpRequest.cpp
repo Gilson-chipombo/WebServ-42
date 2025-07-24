@@ -6,7 +6,7 @@
 /*   By: gbravo-f <gbravo-f@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/21 12:58:28 by gbravo-f         ###   ########.fr       */
+/*   Updated: 2025/07/24 16:26:25 by gbravo-f         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,11 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
         send(socket_fd, response.c_str(), response.length() , MSG_DONTWAIT);
         close(socket_fd);
     }
+    
     item >> path;
+    size_t pos = path.find("?");
+    if (!(pos == std::string::npos))path = path.substr(0, pos);
+    
     item >> http;
     _header[method] = path + " " + http;
     
@@ -51,10 +55,10 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
         std::string key = line.substr(0, pos);
         std::string value = line.substr(pos + 1);
         _header[key] = value;
-        // std::cout << GREEN << *it << std::endl;
+        std::cout << GREEN << *it << std::endl;
     }
-    
+        std::cout << GREEN << req_body.str() << ER << std::endl;
     if (method == "POST")
-        handlePost(&req_body, this, _header["Content-Type"], buffer_client);
+        handlePost(this, _header["Content-Type"], buffer_client);
     
 }
