@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/24 16:56:02 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 17:13:18 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,7 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
     }
         std::cout << GREEN << req_body.str() << ER << std::endl;
     if (method == "POST")
-        handlePost(&req_body, this, _header["Content-Type"], buffer_client);
+        handlePost(this, _header["Content-Type"], buffer_client);
     else if(method == "DELETE")
         handleDelete(this, path);
 }
