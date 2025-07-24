@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/23 16:08:06 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 10:40:20 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,6 +86,16 @@ bool Utils::isValidFile(const char *filename)
 		return false;
 	
 	file.close();
+	return true;
+}
+
+bool Utils::isValidBinary(const char *filename)
+{
+	if (access(filename, F_OK) != 0)
+		return false;
+	if (access(filename, X_OK) != 0)
+		return false;
+	
 	return true;
 }
 

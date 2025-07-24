@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/23 16:08:12 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 10:17:38 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,7 @@ namespace Utils
 	bool isWord(const std::string &str);
 	bool isValidPath(const char *path);
 	bool isValidUrl(const std::string &str);
+	bool isValidBinary(const char *filename);
 }
 
 # endif

@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/23 21:11:36 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/24 10:41:39 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,22 +117,21 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 
 std::string Server::handleCgi(std::string& path)
 {	
-	std::string execPath = (path[0] != '/') ? "./" + path : "." + path;
 	int pipefd[2];
 	pid_t cpid;
 	std::stringstream ss;
-
-	if (Utils::isValidFile(path.c_str()))
+	
+	if (!Utils::isValidBinary(path.c_str()))
 		return serveFile(this->config.errorPages[404], 404);
-	
-	if (pipe(pipefd) == -1){
+
+	if (pipe(pipefd) == -1)
 		return serveFile(this->config.errorPages[500], 500);
-	}
+	
 	cpid = fork();
-	if (cpid == -1) {
+	if (cpid == -1)
 		return serveFile(this->config.errorPages[500], 500);
-	}
 	
+	std::string execPath = (path[0] != '/') ? "./" + path : "." + path;
 	if (cpid == 0) {
 		dup2(pipefd[1], STDOUT_FILENO);
 		close(pipefd[1]);
@@ -167,7 +166,7 @@ std::string Server::generateHttpResponse (int status, const std::string& content
     
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);
-	std::string dirFileRequest = route.root + "/" + request;
+	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
 	
 	if (route.isCgi) {
 		return handleCgi(dirFileRequest);
