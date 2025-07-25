@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/24 17:13:12 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/25 13:00:29 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,6 +42,8 @@
 
 class Server;
 extern std::ostringstream out;
+
+
 
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);

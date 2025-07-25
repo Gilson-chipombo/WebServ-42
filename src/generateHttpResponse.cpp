@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   generateHttpResponse.cpp                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/24 17:14:35 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/25 11:46:18 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,6 @@ std::string Server::serveFile(std::string& filename, int status)
 	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
 	<< "Connection: keep-alive" << "\r\n"
-    << "Keep-Alive: timeout=120, max=100"
     << "Host: webserver.com" << "\r\n"
 	<< "\r\n"
 	<< buffer.str();

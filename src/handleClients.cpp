@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   handleClients.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 16:54:23 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/25 13:00:29 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/webserv.hpp"
+#include "../includes/handleClients.hpp"
 
 static int checkClients(int client, std::vector<int> clients)
 {
@@ -52,10 +53,8 @@ int acceptClient(int serverFd)
     return client_fd;
 }
 
-void handleClients(std::map<int, Server*> servs)
+void handleClients::listen(std::map<int, Server*> servs)
 {
-    std::map<int, std::string> clientBuffers;
-    std::pair<int, Server*> serv;
     std::vector<int> clients;
     int epollFd = createEpollInstance(servs);
     struct epoll_event events[MAX_EVENTS];
@@ -83,14 +82,14 @@ void handleClients(std::map<int, Server*> servs)
             }
             if (isServerSocket) break;
             if ((events[i].events & EPOLLIN))
-                serv.second->communicate(&clientBuffers, caddr_fd);
+                serv.second->communicate(&buffers, caddr_fd);
             else if ((events[i].events & EPOLLERR))
             {
                 out.str("");
                 out << "Error on socket [" << events[i].data.fd << "]" << std::endl;
                 Announcer::error("Webserver", out.str());
                 close(events[i].data.fd);
-                clientBuffers.erase(events[i].data.fd);
+                buffers.erase(events[i].data.fd);
             }
         }
     }
