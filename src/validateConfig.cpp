@@ -318,7 +318,7 @@ bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
 	}
 
 	ss >> value;
-	if (value != ".cgi" || !ss.eof()) {
+	if ((value != ".cpp" && value != ".php") || !ss.eof()) {
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
 	}
