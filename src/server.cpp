@@ -75,13 +75,32 @@ void Server::initSocket() {
 static void defineVhost(Server * serv)
 {
     ServerConfig::ServerArgs configs = serv->getServerArgs();
-    std::ofstream etc("/etc/hosts");
-    if (!etc.is_open())
+    std::string line;
+    std::string result;
+
+    std::ifstream etci("/etc/hosts");
+    if (!etci.is_open())
     {
         Announcer::warning("Server", "Virtual host not defined");
         return ;
     }
-    etc << "127.0.0.1: " << configs.serverName << "\n";
+    while (getline(etci, line)) {
+        result.append(line + "\n");
+    }
+    etci.close();
+
+	out.str("");
+	out << "127.0.0.1::" << configs.port << " " << configs.serverName + "\n";
+    result.append(out.str());
+
+    std::ofstream etc("/etc/hosts");
+    if (!etc.is_open())
+    {
+        Announcer::warning("Server", "Could not write to /etc/hosts");
+        return ;
+    }
+    etc << result;
+    etc.close();
 }
 
 Server::Server(const ServerConfig::ServerArgs& config)
