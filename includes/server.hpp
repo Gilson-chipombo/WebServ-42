@@ -20,6 +20,7 @@
 #include "ServerConfig.hpp"
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 
 class ServerConfig;
 
@@ -59,7 +60,7 @@ class Server {
 		ServerConfig::LocationArgs findLocationPath(std::string& path);
 		std::string serveFile(std::string& filename, int status);
 		std::string serveAutoIndexPage(std::string& dir, int status);
-		std::string handleCgi(std::string& path);
+		std::string handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route);
 };
 #endif
 

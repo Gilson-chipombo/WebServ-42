@@ -30,6 +30,7 @@ class ServerConfig
 			bool autoindex;
 			bool isCgi;
 			std::string cgiExtension;
+			std::string cgiPath;
 			std::vector<std::string> allowedMethods;
 		};
 
@@ -67,4 +68,5 @@ bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowe
 bool parseClosedBlockLine(const std::string& line);
 bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server);
 bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar);
+bool parseCgiPathLine(const std::string& line, std::string& pathVar);
 # endif
