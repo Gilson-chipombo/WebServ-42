@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/25 12:43:57 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/26 18:11:28 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,8 +46,9 @@ class Server {
         Server(const ServerConfig::ServerArgs& config);
         std::string generateHttpResponse (int status, const std::string& content);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
-        int getServerFd(void);
         void setStatus(int _status);
+        int getPort( void );
+        int getServerFd(void);
         int getClient(int client);
         int setClient(int client);
         ServerConfig::ServerArgs getServerArgs(void);

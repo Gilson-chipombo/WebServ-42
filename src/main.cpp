@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/24 16:55:01 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/25 13:58:53 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "../includes/webserv.hpp"
+# include "../includes/handleClients.hpp"
 
 int	main(int ac, char **av)
 {	
@@ -35,7 +36,7 @@ int	main(int ac, char **av)
 		servs[server->getServerFd()] = server;
 	}
 	if (servers.size() != 0)
-		handleClients(servs);
+		handleClients::listen(servs);
 	
     return 0;
 }

@@ -6,34 +6,30 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/25 13:00:29 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/25 14:09:28 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/webserv.hpp"
 #include "../includes/handleClients.hpp"
 
-static int checkClients(int client, std::vector<int> clients)
-{
-    for (std::vector<int>::iterator it = clients.begin(); it != clients.end(); it++)
-        if (*it == client)
-            return 1;
-    return 0;
-}
+std::map<int, std::string> handleClients::buffers;
+std::map<int, Server*>::iterator handleClients::serv;
+struct epoll_event handleClients::events[MAX_EVENTS];
+size_t handleClients::nfds = 0;
+int handleClients::epollFd = -1;
+int handleClients::caddr_fd = -1;
 
-void newClient(int epollFd, int _server_fd, std::vector<int>* clients)
+void newClient(int epollFd, int _server_fd, Server* server)
 {
     try
     {
         int client_fd = acceptClient(_server_fd);
+        server->setClient(client_fd);
         addEpollInstance(epollFd, client_fd);
-        if(!checkClients(client_fd, *clients))
-        {
-            clients->push_back(client_fd);
-            out.str("");
-            out << "New connection accepted [" << client_fd << "]";
-            Announcer::info("Server", out.str());
-        }
+        out.str("");
+        out << "New connection accepted [" << client_fd << "]";
+        Announcer::info("Server {" + std::string(YELLOW) + server->getServerArgs().serverName + std::string(ER WHITE) + "}", out.str());
     }
     catch(const std::exception& e)
     {
@@ -53,43 +49,41 @@ int acceptClient(int serverFd)
     return client_fd;
 }
 
+std::map<int, Server*>::iterator getServer(int fd, std::map<int, Server*> servs)
+{
+    std::map<int, Server*>::iterator it;
+    for (it = servs.begin(); it != servs.end(); it++)
+        if (it->second->getClient(fd))
+            return it;
+    return it;
+};
+
 void handleClients::listen(std::map<int, Server*> servs)
 {
-    std::vector<int> clients;
-    int epollFd = createEpollInstance(servs);
-    struct epoll_event events[MAX_EVENTS];
-    bool isServerSocket;
-    size_t nfds;
-    int caddr_fd;
-    
+    epollFd = createEpollInstance(servs);
     while (true)
     {
         nfds = epoll_wait(epollFd, events, MAX_EVENTS, -1);
         for (size_t i = 0; i < nfds; ++i)
         {
             caddr_fd = events[i].data.fd;
-            isServerSocket = false;
-            for (std::map<int, Server*>::iterator server = servs.begin(); server != servs.end(); server++)
+            serv = servs.find(caddr_fd);
+            if(serv != servs.end())
+                newClient(epollFd, caddr_fd, serv->second);
+            else
             {
-                if (caddr_fd == server->first)
+                serv = getServer(caddr_fd, servs);
+                if (serv == servs.end()) break;
+                if ((events[i].events & EPOLLIN))
+                    serv->second->communicate(&buffers, caddr_fd);
+                else if ((events[i].events & EPOLLERR))
                 {
-                    serv = *server;
-                    newClient(epollFd, caddr_fd, &clients);
-                    isServerSocket = true;
-                    // Announcer::debug("Handle-Clients", "Creating new client success");
-                    break;
+                    out.str("");
+                    out << "Error on socket [" << events[i].data.fd << "]" << std::endl;
+                    Announcer::error("Webserver", out.str());
+                    close(events[i].data.fd);
+                    buffers.erase(events[i].data.fd);
                 }
-            }
-            if (isServerSocket) break;
-            if ((events[i].events & EPOLLIN))
-                serv.second->communicate(&buffers, caddr_fd);
-            else if ((events[i].events & EPOLLERR))
-            {
-                out.str("");
-                out << "Error on socket [" << events[i].data.fd << "]" << std::endl;
-                Announcer::error("Webserver", out.str());
-                close(events[i].data.fd);
-                buffers.erase(events[i].data.fd);
             }
         }
     }

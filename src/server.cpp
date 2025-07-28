@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 16:56:17 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/25 14:05:36 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ int Server::getServerFd(void){ return this->_server_fd;};
 std::string Server::getPath(void){return path;};
 ServerConfig::ServerArgs Server::getServerArgs(void) { return this->config;};
 void Server::setStatus(int _status){ status = _status; };
-
+int Server::getPort(void){ return _port ;};
 int Server::getClient(int client)
 {
     for (size_t i = 0; i < _client_fds.size(); i++)
@@ -147,8 +147,8 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
             std::string response = generateHttpResponse(status, content);
             send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
             clientBuffers->erase(caddr_fd);
-            shutdown(caddr_fd, SHUT_RDWR);
-            close(caddr_fd);
+            // shutdown(caddr_fd, SHUT_RDWR);
+            // close(caddr_fd);
         }
     }
 }

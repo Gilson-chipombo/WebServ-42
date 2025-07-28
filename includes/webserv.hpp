@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/25 13:00:29 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/25 13:42:46 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,12 +43,9 @@
 class Server;
 extern std::ostringstream out;
 
-
-
 void setNonBlocking(int fd);
 void parseHttpRequest(std::string buffer_clint);
 std::string generateHttpResponse (int status, const std::string& content);
-void handleClients(std::map<int, Server*> servs);
 int acceptClient(int serverFd);
 int createEpollInstance( std::map<int, Server*> servs);
 void addEpollInstance(int epollFd, int addToFd);

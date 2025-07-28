@@ -1,0 +1,478 @@
+
+<style>
+    .autocomplete-container {
+        position: relative;
+        width: 300px;
+    }
+
+    .autocomplete-input {
+        width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+        border-radius: 4px;
+    }
+
+    .autocomplete-suggestions {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        border: 1px solid #ccc;
+        border-top: none;
+        background-color: #fff;
+        max-height: 500px;
+        overflow-y: auto;
+        z-index: 0;
+    }
+
+    .autocomplete-suggestion {
+        padding: 8px;
+        cursor: pointer;
+    }
+
+    .autocomplete-suggestion:hover {
+        background-color: #f0f0f0;
+    }
+</style>
+
+<script>
+    // Função reutilizável para criar autocomplete
+
+    function criarSelectPesquisa(inputId, lista, acaoClick) {
+        const input = document.getElementById(inputId);
+        const suggestionsBox = document.getElementById(inputId + '_suggestions');
+
+        if (!input || !suggestionsBox) {
+            console.warn(`Elemento(s) com ID "${inputId}" ou "${inputId}_suggestions" não encontrado(s).`);
+            return;
+        }
+
+        input.addEventListener('click', function() {
+            this.value = '';
+            suggestionsBox.innerHTML = '';
+        });
+
+
+        let indexSelecionado = -1; // índice da sugestão selecionada
+
+        input.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            suggestionsBox.innerHTML = '';
+            indexSelecionado = -1;
+
+            if (query.length === 0) return;
+
+            const filtrado = lista.filter(item => item.label.toLowerCase().includes(query));
+
+            filtrado.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.classList.add('autocomplete-suggestion');
+                div.textContent = item.label;
+                div.dataset.value = item.value;
+
+                div.addEventListener('click', function() {
+                    input.value = item.label;
+                    suggestionsBox.innerHTML = '';
+                    acaoClick(item.value, item.label);
+                });
+
+                suggestionsBox.appendChild(div);
+            });
+        });
+
+        input.addEventListener('keydown', function(e) {
+            const sugestoes = suggestionsBox.querySelectorAll('.autocomplete-suggestion');
+            if (sugestoes.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                indexSelecionado = (indexSelecionado + 1) % sugestoes.length;
+                atualizarSelecaoTeclado(sugestoes);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                indexSelecionado = (indexSelecionado - 1 + sugestoes.length) % sugestoes.length;
+                atualizarSelecaoTeclado(sugestoes);
+            } else if (e.key === 'Enter') {
+                if (indexSelecionado >= 0 && sugestoes[indexSelecionado]) {
+                    const selecionado = sugestoes[indexSelecionado];
+                    input.value = selecionado.textContent;
+                    suggestionsBox.innerHTML = '';
+                    acaoClick(selecionado.dataset.value, selecionado.textContent);
+                }
+            }
+        });
+
+        function atualizarSelecaoTeclado(sugestoes) {
+            sugestoes.forEach((el, i) => {
+                el.style.backgroundColor = (i === indexSelecionado) ? '#e0e0e0' : '';
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest(`#${inputId}`) && !e.target.closest(`#${inputId}_suggestions`)) {
+                suggestionsBox.innerHTML = '';
+            }
+        });
+    }
+</script>
+<script>var idPEscola='ZOEMQXATM'</script><link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.1.2/dist/tailwind.min.css" rel="stylesheet">
+<script src="/angoschool/libraries/bibliotecas/jquery-3.4.1.min.js"></script>
+
+
+<style>
+    /* Estilo para o botão flutuante */
+    .chat-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        border-radius: 50%;
+        padding: 15px;
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        font-size: 24px;
+        z-index: 1000;
+    }
+
+    /* Estilo para a janela de chat */
+    .chat-box {
+        position: fixed;
+        right: 20px;
+        width: 700px;
+        /* Aumenta a largura */
+        height: 90vh;
+        /* Ocupa 100% da altura da tela */
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+        display: none;
+        flex-direction: column;
+        z-index: 999;
+    }
+
+    @media (max-width: 768px) {
+        .chat-box {
+            width: 90%;
+        }
+    }
+
+    .chat-header {
+        padding: 15px;
+        font-weight: bold;
+        border-radius: 8px 8px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chat-content {
+        flex-grow: 1;
+        padding: 10px;
+        overflow-y: auto;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .chat-footer {
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        border-top: 1px solid #ddd;
+    }
+
+    .chat-input {
+        width: 80%;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+    }
+
+    .send-button,
+    .clear-button {
+        border: none;
+        padding: 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-left: 10px;
+    }
+
+    .chat-message {
+        padding: 5px;
+        margin: 5px 0;
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .chat-message-user {
+        border-radius: 12px;
+        padding: 8px;
+        max-width: 80%;
+        margin-left: auto;
+        margin-right: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .chat-message-assistant {
+        border-radius: 12px;
+        padding: 8px;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: auto;
+        display: flex;
+        align-items: center;
+    }
+
+    .assistant-icon {
+        margin-right: 8px;
+    }
+
+    .user-icon {
+        margin-right: 8px;
+    }
+
+    /* Adicionando o estilo do loader */
+    .loader {
+        animation: spin 1s infinite linear;
+        font-size: 24px;
+        color: white;
+    }
+
+    #chatContent a {
+        color: red;
+    }
+
+    .send-button im {
+        background-color: blue;
+    }
+
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+
+<div class="chat-btn flex items-center justify-center corFundoButton1 corLetrasButton1" title="Conversar com Sofia" id="chatButton">
+    <img src="/angoschool/libraries/bibliotecas/chat/chat_24.svg" alt="Chat" width="24" height="24">
+</div>
+
+<div id="tmpRespostaIA" style="display: none;"></div>
+
+<!-- Caixa de chat -->
+<div class="chat-box corFundoBody corLetrasBody" id="chatBox" style="margin-top: 20px;">
+    <div class="chat-header corFundoButton1 corLetrasButton1">
+        <span>
+            <img src="/angoschool/libraries/bibliotecas/chat/star_24.svg" alt="Sofia" width="24" height="24">
+            Sofia
+        </span>
+        <span id="closeChat" class="cursor-pointer" style="color: darkred; font-weight: bolder;">
+            <img src="/angoschool/libraries/bibliotecas/chat/close_24.svg" alt="Fechar" width="24" height="24">
+        </span>
+    </div>
+    <div class="chat-content" id="chatContent">
+        <div class="chat-message chat-message-assistant">
+            <img src="/angoschool/libraries/bibliotecas/chat/star_24.svg" alt="Assistente" width="24" height="24">
+            <p>Olá <strong></strong>, como posso te ajudar no AngoSchool?</p>
+        </div>
+    </div>
+    <form class="chat-footer flex" id="forQuestion" method="POST">
+        <input type="text" id="chatInput" required class="chat-input border border-gray-300 rounded-md corFundoBody corLetrasBody" placeholder="Digite sua mensagem...">
+        <button type="submit" id="sendMessage" class="send-button corFundoButton1">
+            <img src="/angoschool/libraries/bibliotecas/chat/send_24.svg" alt="Enviar" width="24" height="24">
+        </button>
+        <button type="button" id="clearMessage" class="clear-button corFundoButton4 corLetrasButton4">
+            <img src="/angoschool/libraries/bibliotecas/chat/delete_24.svg" alt="Limpar" width="24" height="24">
+        </button>
+    </form>
+</div>
+<!DOCTYPE html>
+<html lang="pt_BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta name="description" content="O AngoSchool é um sistema completo e moderno de gestão escolar usado em várias escolas de Angola. O SIGE AngoSchool foi criado pelos Angolanos e para Angola Controle de alunos, notas, matrículas, certificados, pagamentos, estatística e muito mais." />
+  <meta name="keywords" content="AngoSchool, Sistema Escolar Angola, Gestão Escolar, Sistema de Notas, Educação Angola, SIGE, Secretaria Escolar Digital, Ministério da Educação, Falicitar a gestão da escola, Consulta de notas pelos alunos" />
+  <meta name="author" content="Luzingu Lua Kiesse" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://www.angoschool.com/" />
+
+  <!-- Open Graph (para Facebook, WhatsApp, LinkedIn) -->
+  <meta property="og:title" content="AngoSchool - Gestão Escolar em Angola" />
+  <meta property="og:description" content="Modernize sua escola com o AngoSchool, uma plataforma digital completa para administração educacional em Angola." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.angoschool.com/" />
+  <meta property="og:image" content="https://www.angoschool.com/assets/og-preview.png" />
+  <meta property="og:locale" content="pt_AO" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AngoSchool - Gestão Escolar em Angola" />
+  <meta name="twitter:description" content="Sistema inteligente e integrado para escolas em Angola. Matrículas, certificados, notas e muito mais." />
+  <meta name="twitter:image" content="https://www.angoschool.com/assets/og-preview.png" />
+
+  <link rel="stylesheet" href="../dist/output.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+  <link href="/files_angoschool/icones/logoAngoSchool.png" rel="icon">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+
+  <title>AngoSchool - Sistema de Gestao</title>
+  <style>
+    .linhaErro {
+      color: darkred;
+      font-size: 13pt;
+      font-weight: bolder;
+    }
+
+    .corFundoBody {
+      background-color: #ffffff;
+    }
+
+    .corLetrasBody {
+      color: #000000;
+    }
+
+    .corFundoButton1 {
+      background-color: #06b6d4;
+    }
+
+    .corLetrasButton1 {
+      color: #ffffff;
+    }
+
+    .corFundoButton4 {
+      background-color: #dc3545;
+    }
+
+    .corLetrasButton4 {
+      color: #ffffff;
+    }
+
+    .centralizado {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    @media (max-width: 1023px) {
+      .esconder {
+        display: none;
+      }
+
+      .centralizado {
+        display: block;
+        min-height: auto;
+        /* remove o 100vh */
+      }
+    }
+  </style>
+</head>
+
+<body style="background-image: url('/files_angoschool/icones/image1.png'); background-size: cover; background-repeat: no-repeat; background-position: center;">
+
+  <!-- CONTEÚDO CENTRALIZADO -->
+  <div class="w-full centralizado">
+
+    <!-- LOGO + SLOGAN -->
+    <div class="text-center esconder">
+      <img src="/files_angoschool/icones/logoAngoSchool.png" class="mx-auto mb-2" style="width: 50px; height: 50px;" alt="">
+      <h1 class="text-white text-3xl font-bold mb-2">
+        Ango<span>School</span>
+      </h1>
+      <h1 class="text-white text-lg font-medium mb-4" style="font-size: 15pt;">
+        A plataforma que une, organiza e transforma a educação em Angola.
+      </h1>
+    </div>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="w-full paisagem-tablet:flex justify-center items-start">
+      <div class="grid paisagem-tablet:grid-cols-2 grid-cols-1 max-w-5xl w-full gap-0">
+
+        <!-- BLOCO INFORMAÇÕES DA ESCOLA -->
+        <div class="card_info paisagem-tablet:h-[35rem] paisagem-tablet:rounded-l-3xl p-5 flex flex-col justify-between" style="background-color: rgba(41, 112, 125, 0.9)">
+          <div>
+            <script>var nomeEscola = 'Ministério da Educação';</script><script>var listaEscolas = [];</script><script>var listaSugestoes = [];</script>            <header class="flex flex-col gap-5 paisagem-tablet:mt-10 mt-4">
+              <div>
+                <img id="logoEscola" src="/files_angoschool/icones/logoAngoSchool.png" alt="imagem_escola" class="w-20 h-20 rounded-full m-auto ring-[0.6rem] ring-white" />
+              </div>
+            </header>
+            <div class="text-center pt-7">
+              <h1 class="text-white text-2xl font-medium" id="nomeEscola">Ministério da Educação</h1>
+              <div class="mt-6">
+                <a href="/angoschool/homeAngoSchool?break=yes" class="px-10 btnVoltar paisagem-tablet:inline-flex hidden transition-all hover:bg-[#0f3d44] text-white font-medium py-2.5 text-[15px] bg-[#185D68] rounded-full">Voltar</a>
+              </div>
+            </div>
+          </div>
+                  </div>
+
+        <!-- BLOCO FORMULÁRIO -->
+        <div class="card_form paisagem-tablet:h-[35rem] p-5" style="background-color: rgba(255, 255, 255, 0.9);">
+
+          <header class="text-center">
+            <small id="linhaErro" class="text-zinc-500"></small>
+          </header>
+          <form id="formLogin" class="w-full grid grid-cols-1 gap-6 pt-7 paisagem-tablet:px-5 px-0" method="GET">
+                        <!-- N.º INTERNO -->
+            <div class="input_group flex flex-col space-y-3">
+              <label for="numeroInterno" class="text-[15px] font-medium ps-3 text-zinc-800">N.º Interno</label>
+              <div class="flex items-center border border-zinc-400 px-4 rounded-lg bg-gray-200 gap-3">
+                <div class="border-r pe-3 border-zinc-400">
+                  <i class="fa fa-lock"></i>
+                </div>
+                <input type="text" name="numeroInterno" class="w-full bg-transparent outline-none py-3" id="numeroInterno" value="" required autocomplete="off" placeholder="Numero Interno" />
+              </div>
+            </div>
+            <!-- SENHA -->
+            <div class="input_group flex flex-col space-y-3">
+              <label for="password" class="text-[15px] font-medium ps-3 text-zinc-800">Senha</label>
+              <div class="flex items-center border border-zinc-400 px-4 rounded-lg bg-gray-200 gap-3">
+                <div class="border-r pe-3 border-zinc-400">
+                  <i class="fa fa-key"></i>
+                </div>
+                <input type="password" autofocus name="password" required class="w-full bg-transparent outline-none py-3" id="password" placeholder="***********" />
+              </div>
+              <input type="hidden" name="action" value="fazerLogin">
+            </div>
+            <!-- MOSTRAR SENHA -->
+            <div class="flex items-center gap-2 ps-4">
+              <input type="checkbox" name="see_pass" id="see_pass" />
+              <label for="see_pass" class="text-[15px] text-zinc-800">Mostrar palavra-passe</label>
+            </div>
+            <!-- BOTÕES -->
+            <div class="w-full">
+              <div class="paisagem-tablet:inline retrato-tablet:flex retrato-tablet:items-center paisagem-tablet:space-y-0 space-y-2">
+                <button type="submit" class="w-full bg-[#29707D] transition-all hover:bg-[#1a454d] text-white py-3 rounded-lg font-medium">
+                  <i class="fa fa-sign-out-alt"></i> Entrar
+                </button>
+                <button type="button" class="w-full btnVoltar paisagem-tablet:hidden inline-block hover:text-black bg-zinc-200 transition-all hover:bg-zinc-300 text-zinc-600 py-3 rounded-lg font-medium">
+                  Voltar
+                </button>
+              </div>
+              <a href="../recuperarSenha/" class="flex justify-center pt-5 text-[15px] text-[#225d68] underline">Esqueci a palavra-passe</a>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</body>
+
+</html>
+
+<script src="/angoschool/libraries/bibliotecas/jquery-3.4.1.min.js"></script>
+<script src="/get_file_angoschool.js"></script>
+
+<script src="script.js?v=15"></script>
