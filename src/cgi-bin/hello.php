@@ -1,15 +1,27 @@
 #!/usr/bin/php-cgi
 <?php
-
 header("Content-Type: text/html; charset=UTF-8");
-echo "\r\n";
-echo "<html><body>";
-echo "<h1>Página dinâmica gerada por um CGI!</h1>";
-echo "</body>";
-echo "<p>Os dados que foram enviados são:</p>";
-echo "<h3>Nome: " . $_GET['name'] . "</h3>";
-echo "<h3>Idade: " . $_GET['age'] . "</h3>";
-echo "\r\n";
 
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+	parse_str(file_get_contents("php://input"), $_POST);
+	$name = htmlspecialchars($_POST["name"] ?? "");
+	$age = $_POST["age"];
+}
+else if ($_SERVER["REQUEST_METHOD"] == "GET") {
+	$name = $_GET["name"] ?? "";
+	$age = $_GET["age"] ?? -1;
+}
 
-?>
+echo "<!DOCTYPE html>
+<html lang=\"en\">
+<head>
+	<meta charset=\"UTF-8\">
+	<title>CGI PHP</title>
+</head>
+<body>
+	<h1>Dados Recebidos</h1>
+	<p><strong>Nome:</strong> ". $name ."</p>
+	<p><strong>Idade:</strong> ". $age . "</p>
+</body>
+</html>
+";

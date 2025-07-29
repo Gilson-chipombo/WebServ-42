@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/29 09:46:24 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 11:33:14 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,8 +60,11 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
         _header[key] = Utils::trim(value, " ");
     }
     std::cout << GREEN << req_body.str() << ER << std::endl;
-    if (method == "POST")
-        handlePost(this, _header["Content-Type"], buffer_client);
+    if (method == "POST") {
+		size_t headerEndPos = buffer_client.find("\r\n\r\n");
+		if (headerEndPos != std::string::npos)
+			postData = buffer_client.substr(headerEndPos + 4);
+	}
     else if(method == "DELETE")
         handleDelete(this, path);
 }

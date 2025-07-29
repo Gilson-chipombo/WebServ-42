@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/29 09:57:37 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 11:31:20 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -122,6 +122,8 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route)
 {
 	int pipefd[2];
+	int inputPipe[2];
+
 	pid_t cpid;
 	std::stringstream ss;
 
@@ -131,6 +133,11 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	
 	if (pipe(pipefd) == -1)
 		return serveFile(this->config.errorPages[500], 500);
+	
+	if (method == "POST") {
+		if (pipe(inputPipe) == -1)
+			return serveFile(this->config.errorPages[500], 500);
+	}
 	
 	cpid = fork();
 	if (cpid == -1) {
@@ -172,6 +179,12 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		close(pipefd[0]);
 		close(pipefd[1]);
 
+		if (method == "POST") {
+			dup2(inputPipe[0], STDIN_FILENO);
+			close(inputPipe[0]);
+			close(inputPipe[1]);
+		}
+
 		char *argv[] = {
 			(char *)route.cgiPath.c_str(),
 			(char *)execPath.c_str(),
@@ -182,6 +195,12 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		exit(1);
 	}
 	else {
+		if (method == "POST") {
+			close(inputPipe[0]);
+			write(inputPipe[1], postData.c_str(), postData.length());
+			close(inputPipe[1]);
+		}
+		
 		close(pipefd[1]);
 		ssize_t bytesRead;
 		char buffer[1024];
@@ -222,11 +241,6 @@ std::string Server::generateHttpResponse (int status, const std::string& content
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
-	
-	// for (std::map<std::string, std::string>::const_iterator it = _header.begin(); it != _header.end(); it++ )
-	// {
-	// 	Announcer::debug("Header", it->first + ": " + it->second);
-	// }
 	
 	if (route.isCgi) {
 		return handleCgi(dirFileRequest, route);

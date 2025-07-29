@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/29 09:58:04 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 10:10:18 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,7 @@ class Server {
         std::string method;
         std::string path;
         std::string queryString;
+        std::string postData;
         std::string http;
 		ServerConfig::ServerArgs config;
 		std::map<std::string, std::string> _header;
