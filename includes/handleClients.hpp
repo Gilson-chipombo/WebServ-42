@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/25 11:51:32 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/28 15:35:54 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/29 09:49:26 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,8 +23,14 @@ class handleClients
         std::map<std::string, std::string> headers;
         std::string body;
     };
+    struct env {
+        std::string type;
+        std::vector<std::string> method;
+    };
+    typedef struct env env;
     
     private:
+        std::vector<env> envs;
         static std::map<int, std::string> buffers;
         static std::map<int, Server*>::iterator serv;
         static struct epoll_event events[MAX_EVENTS];
