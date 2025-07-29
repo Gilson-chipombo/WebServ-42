@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/24 17:14:35 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 09:57:37 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -140,7 +140,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	char cwd[1024];
 	getcwd(cwd, sizeof(cwd));
 	std::string execPath = std::string(cwd) + "/" + dirRequest;
-
+	
 	std::vector<std::string> envStrings;
 	envStrings.push_back("GATEWAY_INTERFACE=CGI/1.1");
 	envStrings.push_back("SCRIPT_FILENAME=" + execPath);
@@ -149,11 +149,14 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	envStrings.push_back("REDIRECT_STATUS=200");
 	envStrings.push_back("SERVER_NAME=" + this->config.serverName);
 	envStrings.push_back("SERVER_PORT=" + this->config.port);
+	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);
+	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
 	if (method == "POST") {
-		envStrings.push_back("CONTENT_TYPE=application/x-www-form-urlencoded");
-		envStrings.push_back("CONTENT_LENGTH=" + 0);
-	} else
-		envStrings.push_back("CONTENT_LENGTH=0");
+		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
+		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
+	} else {
+		envStrings.push_back("QUERY_STRING=" + queryString);
+	}
 	
 	std::vector<char *> envp;
 	for (size_t i = 0; i < envStrings.size(); ++i) {
@@ -219,6 +222,11 @@ std::string Server::generateHttpResponse (int status, const std::string& content
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
+	
+	// for (std::map<std::string, std::string>::const_iterator it = _header.begin(); it != _header.end(); it++ )
+	// {
+	// 	Announcer::debug("Header", it->first + ": " + it->second);
+	// }
 	
 	if (route.isCgi) {
 		return handleCgi(dirFileRequest, route);

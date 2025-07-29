@@ -44,7 +44,6 @@ class Server;
 extern std::ostringstream out;
 
 void setNonBlocking(int fd);
-void parseHttpRequest(std::string buffer_clint);
 std::string generateHttpResponse (int status, const std::string& content);
 void handleClients(std::map<int, Server*> servs);
 int acceptClient(int serverFd);

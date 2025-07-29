@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 16:56:17 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 09:57:13 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,19 +132,7 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
     char buffer[BUFFER_SIZE];
 
     ssize_t r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
-    // if (r_bytes == 0) {
-    //     out.str("");
-    //     out << "Client [" << caddr_fd << "] disconnected";
-    //     Announcer::info("Server", out.str());
-    //     close(caddr_fd);
-    //     clientBuffers->erase(caddr_fd);
-    // }
-    // else if (r_bytes < 0) {
-    //     out.str("");
-    //     out << "Reading from client [" << caddr_fd << "] fail";
-    //     Announcer::error("Server", out.str());
-    //     return ;
-    // }
+
     if (r_bytes > 0 )
         (*clientBuffers)[caddr_fd].append(buffer, r_bytes);
     std::memset(buffer, 0, BUFFER_SIZE);
@@ -166,7 +154,7 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
             std::string response = generateHttpResponse(status, content);
             send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
             clientBuffers->erase(caddr_fd);
-            shutdown(caddr_fd, SHUT_RDWR);
+			_header.clear();
             close(caddr_fd);
         }
     }

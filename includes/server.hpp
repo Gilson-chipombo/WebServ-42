@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 16:52:11 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 09:58:04 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,6 @@ class Server {
     private:
         struct sockaddr_in saddr;
         std::vector<int> _client_fds;
-        // std::map<int, std::string>
         int _port;
         int _server_fd;
         int _epoll_fd;
@@ -37,8 +36,10 @@ class Server {
         bool _running;
         std::string method;
         std::string path;
+        std::string queryString;
         std::string http;
 		ServerConfig::ServerArgs config;
+		std::map<std::string, std::string> _header;
     
         void initSocket();
         void run();

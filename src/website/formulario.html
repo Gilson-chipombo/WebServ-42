@@ -203,23 +203,23 @@
                     <h1>Cadastro</h1>
                     <p>Preencha seus dados pessoais</p>
                 </div>
-                <form id="userForm" method="POST" enctype="multipart/form-data" action="/cgi-bin/hello.php">
+                <form id="userForm" method="GET" action="/cgi-bin/hello.php">
                     
-                    <div class="form-group">
+                    <!-- <div class="form-group">
                         <label for="file">Upload</label>
                         <input 
                             type="file"     
                             name="ficheiro" 
                             placeholder="Escolhe um arquivo"
                         >
-                    </div>
+                    </div> -->
                     
                     <div class="form-group">
                         <label for="nome">Nome Completo</label>
                         <input
                             type="text"
                             id="nome"
-                            name="nome"
+                            name="name"
                             placeholder="Digite seu nome completo"
                             minlength="2"
                             maxlength="255"
@@ -230,7 +230,7 @@
                         <input
                             type="number"
                             id="idade"
-                            name="idade"
+                            name="age"
                             placeholder="Digite sua idade"
                             min="1"
                             max="120"
