@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/28 15:35:57 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/29 11:19:00 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,6 +57,20 @@ std::map<int, Server*>::iterator getServer(int fd, std::map<int, Server*> servs)
             return it;
     return it;
 };
+
+std::string getIpPort(int fd)
+{
+    struct sockaddr_in caddr;
+    socklen_t addrlen = sizeof(caddr);
+    getsockname(fd, reinterpret_cast<struct sockaddr *>(&caddr), &addrlen);
+    uint32_t ip_num = ntohl(caddr.sin_addr.s_addr);
+    uint8_t a = (ip_num >> 24) & 0xFF;
+    uint8_t b = (ip_num >> 16) & 0xFF;
+    uint8_t c = (ip_num >> 8) & 0xFF;
+    uint8_t d = ip_num & 0xFF;
+    out.str("");
+    out << static_cast<int>(a) << "." << static_cast<int>(b) << "." << static_cast<int>(c) << "." << static_cast<int>(d) << ":" << ntohs(caddr.sin_port);
+}
 
 void handleClients::listen(std::map<int, Server*> servs)
 {

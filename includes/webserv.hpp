@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/25 13:42:46 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/29 10:47:38 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,5 +51,6 @@ int createEpollInstance( std::map<int, Server*> servs);
 void addEpollInstance(int epollFd, int addToFd);
 void handlePost(Server * serv, std::string ctLine, std::string buffer_client);
 void handleDelete(Server * serv, std::string path);
+std::string getIpPort(int fd);
 
 # endif

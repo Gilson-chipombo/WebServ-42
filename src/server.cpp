@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/29 09:56:01 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/07/29 10:40:53 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ int Server::getServerFd(void){ return this->_server_fd;};
 std::string Server::getPath(void){return path;};
 ServerConfig::ServerArgs Server::getServerArgs(void) { return this->config;};
 void Server::setStatus(int _status){ status = _status; };
-int Server::getPort(void){ return _port ;};
+
 int Server::getClient(int client)
 {
     for (size_t i = 0; i < _client_fds.size(); i++)
@@ -39,7 +39,7 @@ int Server::setClient(int client)
 
 void Server::run()
 {
-    if (listen(_server_fd, 0) < 0) {
+    if (listen(_server_fd, 10) < 0) {
         Announcer::error("Server", "Error in listen");
         return ;
     }
@@ -113,19 +113,6 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
     char buffer[BUFFER_SIZE];
 
     ssize_t r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
-    if (r_bytes == 0) {
-        out.str("");
-        out << "Client [" << caddr_fd << "] disconnected";
-        Announcer::info("Server", out.str());
-        close(caddr_fd);
-        clientBuffers->erase(caddr_fd);
-    }
-    else if (r_bytes < 0) {
-        out.str("");
-        out << "Reading from client [" << caddr_fd << "] fail";
-        Announcer::error("Server", out.str());
-        return ;
-    }
     if (r_bytes > 0 )
         (*clientBuffers)[caddr_fd].append(buffer, r_bytes);
     std::memset(buffer, 0, BUFFER_SIZE);
@@ -147,6 +134,7 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
             std::string response = generateHttpResponse(status, content);
             send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
             clientBuffers->erase(caddr_fd);
+            // shutdown(caddr_fd, SHUT_RDWR);
             close(caddr_fd);
         }
     }
