@@ -203,16 +203,7 @@
                     <h1>Cadastro</h1>
                     <p>Preencha seus dados pessoais</p>
                 </div>
-                <form id="userForm" method="GET" action="/cgi-bin/hello.php">
-                    
-                    <!-- <div class="form-group">
-                        <label for="file">Upload</label>
-                        <input 
-                            type="file"     
-                            name="ficheiro" 
-                            placeholder="Escolhe um arquivo"
-                        >
-                    </div> -->
+                <form id="userForm" method="POST" action="/cgi-bin/hello.php">
                     
                     <div class="form-group">
                         <label for="nome">Nome Completo</label>
@@ -236,14 +227,10 @@
                             max="120"
                         >
                     </div>        
-                
-                    <a href="site.html">
-                            <button type="submit" class="btn-submit">
-                            Enviar Dados
-                        </button>
-                    </a>
+					<button type="submit" class="btn-submit">
+						Enviar Dados
+					</button>
                 </form>
-                <a href="site.html" class="back-link">Voltar para o site</a>
             </div>
         </div>
     </main>
