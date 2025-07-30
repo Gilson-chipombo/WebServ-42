@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/29 11:31:20 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/30 11:52:48 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -161,6 +161,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	if (method == "POST") {
 		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
 		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
+		envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
 	} else {
 		envStrings.push_back("QUERY_STRING=" + queryString);
 	}

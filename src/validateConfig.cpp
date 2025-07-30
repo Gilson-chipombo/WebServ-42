@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/24 16:57:00 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 14:14:37 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -318,7 +318,7 @@ bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
 	}
 
 	ss >> value;
-	if (value != ".php" || !ss.eof()) {
+	if ((value != ".php" && value != ".py") || !ss.eof()) {
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
 	}
