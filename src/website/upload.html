@@ -1,111 +1,46 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
-	<head>
-		<title>Webserve - Upload de arquivo</title>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-	</head>
-	<style>
-		body {
-			font-family: Arial, sans-serif;
-			background-color: #f5f5f5;
-			margin: 0;
-			padding: 40px;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			min-height: 100vh;
-		}
 
-		.container {
-			background-color: white;
-			padding: 30px;
-			border-radius: 8px;
-			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-			max-width: 400px;
-			width: 100%;
-		}
+<head>
+	<title>Webserve - Upload de arquivo</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="webserv-bootstrap.css">
+</head>
 
-		h1 {
-			text-align: center;
-			color: #333;
-			margin-bottom: 30px;
-		}
-
-		form {
-			display: flex;
-			flex-direction: column;
-			gap: 20px;
-		}
-
-		label {
-			font-weight: bold;
-			color: #555;
-			margin-bottom: 5px;
-		}
-
-		input[type="file"] {
-			padding: 10px;
-			border: 2px dashed #ddd;
-			border-radius: 5px;
-			background-color: #fafafa;
-			cursor: pointer;
-			transition: border-color 0.3s ease;
-		}
-
-		input[type="file"]:hover {
-			border-color: #007bff;
-		}
-
-		.submit-btn {
-			background-color: #007bff;
-			color: white;
-			padding: 12px 20px;
-			border: none;
-			border-radius: 5px;
-			cursor: pointer;
-			font-size: 16px;
-			transition: background-color 0.3s ease;
-		}
-
-		.submit-btn:hover {
-			background-color: #0056b3;
-		}
-
-		.nav-link {
-			text-align: center;
-			margin-bottom: 20px;
-		}
-
-		.nav-link a {
-			color: #007bff;
-			text-decoration: none;
-			font-weight: 500;
-			padding: 8px 16px;
-			border: 2px solid #007bff;
-			border-radius: 20px;
-			transition: all 0.3s ease;
-			display: inline-block;
-		}
-
-		.nav-link a:hover {
-			background-color: #007bff;
-			color: white;
-			transform: translateY(-2px);
-			box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
-		}
-	</style>
-	<body>
+<body class="body-gradient">
+	<header class="navbar">
 		<div class="container">
-			<div class="nav-link">
-				<a href="site.html">← Página Inicial</a>
+			<div class="navbar-content">
+				<a href="site.html" class="navbar-brand">WebServ</a>
+				<nav>
+					<ul class="navbar-nav">
+						<li><a href="site.html" class="nav-link">Início</a></li>
+						<li><a href="formulario.html" class="nav-link">Formulário</a></li>
+						<li><a href="upload.html" class="nav-link">Upload</a></li>
+						<li><a href="/cgi-bin/list_files.py" class="nav-link">Arquivos</a></li>
+					</ul>
+				</nav>
 			</div>
-			<h1>Upload de Arquivo</h1>
-			<form action="/cgi-bin/upload.py" method="post" enctype="multipart/form-data">
-				<label for="file">Selecione o arquivo:</label>
-				<input type="file" id="file" name="file" required>
-				<button type="submit" class="submit-btn">Enviar Arquivo</button>
-			</form>
 		</div>
-	</body>
+	</header>
+	<main class="main-content">
+		<div class="container">
+			<div class="container-form">
+				<div class="text-center md-4">
+					<h1 class="form-header-title">Upload de Arquivos</h1>
+					<p class="form-header-subtitle">Carregue um arquivo para fazer upload no servidor</p>
+				</div>
+				<form action="/cgi-bin/upload.py" method="POST" enctype="multipart/form-data" id="userForm">
+					<div class="form-group">
+						<label for="file" class="form-label-upload">Selecione o arquivo:</label>
+						<input type="file" id="file" name="file" class="form-control-file" required>
+						<button type="submit" class="btn btn-primary">Enviar Arquivo</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</main>
+</body>
+
 </html>
