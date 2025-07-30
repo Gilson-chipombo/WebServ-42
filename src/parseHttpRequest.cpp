@@ -60,11 +60,9 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
         _header[key] = Utils::trim(value, " ");
     }
     std::cout << GREEN << req_body.str() << ER << std::endl;
-    if (method == "POST") {
+    if (method == "POST" || method == "DELETE") {
 		size_t headerEndPos = buffer_client.find("\r\n\r\n");
 		if (headerEndPos != std::string::npos)
 			postData = buffer_client.substr(headerEndPos + 4);
 	}
-    else if(method == "DELETE")
-        handleDelete(this, path);
 }

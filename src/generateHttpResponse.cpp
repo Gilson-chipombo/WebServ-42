@@ -134,7 +134,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	if (pipe(pipefd) == -1)
 		return serveFile(this->config.errorPages[500], 500);
 	
-	if (method == "POST") {
+	if (method == "POST" || "DELETE") {
 		if (pipe(inputPipe) == -1)
 			return serveFile(this->config.errorPages[500], 500);
 	}
@@ -162,7 +162,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
 	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
 
-	if (method == "POST") {
+	if (method == "POST" || "DELETE") {
 		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
 		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
 	} else {
@@ -183,7 +183,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		close(pipefd[0]);
 		close(pipefd[1]);
 
-		if (method == "POST") {
+		if (method == "POST" || "DELETE") {
 			dup2(inputPipe[0], STDIN_FILENO);
 			close(inputPipe[0]);
 			close(inputPipe[1]);
@@ -199,7 +199,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		exit(1);
 	}
 	else {
-		if (method == "POST") {
+		if (method == "POST" || "DELETE") {
 			close(inputPipe[0]);
 			write(inputPipe[1], postData.c_str(), postData.length());
 			close(inputPipe[1]);

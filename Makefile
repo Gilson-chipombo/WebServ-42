@@ -15,7 +15,7 @@ FLAGS = -Wall -Wextra -Werror -g -std=c++98
 NAME = webserv
 SRC = $(addprefix src/, server.cpp webserv.cpp main.cpp generateHttpResponse.cpp parseHttpRequest.cpp  \
 						ServerConfig.cpp utils.cpp handleClients.cpp multiplexing.cpp \
-						validateConfig.cpp announcer.cpp handleDelete.cpp)
+						validateConfig.cpp announcer.cpp)
 OBJS = $(SRC:src/%.cpp=build/%.o)
 
 

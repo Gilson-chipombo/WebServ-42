@@ -49,6 +49,5 @@ void handleClients(std::map<int, Server*> servs);
 int acceptClient(int serverFd);
 int createEpollInstance( std::map<int, Server*> servs);
 void addEpollInstance(int epollFd, int addToFd);
-void handleDelete(Server * serv, std::string path);
 
 # endif
