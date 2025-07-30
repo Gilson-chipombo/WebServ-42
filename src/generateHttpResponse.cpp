@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/30 11:52:48 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/30 13:43:51 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -149,19 +149,22 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	std::string execPath = std::string(cwd) + "/" + dirRequest;
 	
 	std::vector<std::string> envStrings;
+	std::stringstream portStr;
+	portStr << this->config.storageLocation;
 	envStrings.push_back("GATEWAY_INTERFACE=CGI/1.1");
 	envStrings.push_back("SCRIPT_FILENAME=" + execPath);
 	envStrings.push_back("REQUEST_METHOD=" + method);
 	envStrings.push_back("REQUEST_URI=" + path);
 	envStrings.push_back("REDIRECT_STATUS=200");
 	envStrings.push_back("SERVER_NAME=" + this->config.serverName);
-	envStrings.push_back("SERVER_PORT=" + this->config.port);
+	envStrings.push_back("SERVER_PORT=" + portStr.str());
 	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);
 	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
+	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
+
 	if (method == "POST") {
 		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
 		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
-		envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
 	} else {
 		envStrings.push_back("QUERY_STRING=" + queryString);
 	}
