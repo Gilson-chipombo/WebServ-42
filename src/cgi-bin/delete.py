@@ -13,22 +13,9 @@ if form.getvalue("file"):
 else:
 	message = "Error geting the file input"	
 
-template_str = """
-<html lang="pt-PT">
-	<head>
-		<title>Teste</title>
-	</head>
-	<body>
-		<h1>Feedback</h1>
-		<p style="text-color: green;">{{ message }}</p>
-	</body>
-</html>
-"""
-
-template = Template(template_str)
-html = template.render(
-	message=message
-)
-
-print("Content-Type: text/html")
-print(html)
+print("HTTP/1.1 301 Moved Permanently")
+print("Location: /cgi-bin/list_files.py")
+print("Content-Length: 0")
+print("Connection: keep-alive")
+print("Keep-Alive: timeout=60, max=100")
+print("Host: webserv.com")

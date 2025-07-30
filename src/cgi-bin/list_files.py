@@ -18,7 +18,7 @@ template_str = """
 	<body>
 		<h1>Todos os arquivos</h1>
 		<form method="POST" action="/cgi-bin/delete.py">
-			<select name="file">
+			<select name="file" required>
 				<option value="">Selecione um arquivo</option>
 				{% for file in files %}
 					<option value="{{ file }}">{{ file }}</option>
