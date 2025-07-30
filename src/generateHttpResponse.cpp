@@ -65,9 +65,9 @@ std::string Server::serveFile(std::string& filename, int status)
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
 	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
-	<< "Connection: keep-alive" << "\r\n"
-    << "Keep-Alive: timeout=120, max=100"
-    << "Host: webserver.com" << "\r\n"
+	<< "Connection: keep-alive\r\n"
+    << "Keep-Alive: timeout=120, max=100\r\n"
+    << "Host: webserver.com\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -156,6 +156,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	envStrings.push_back("REQUEST_METHOD=" + method);
 	envStrings.push_back("REQUEST_URI=" + path);
 	envStrings.push_back("REDIRECT_STATUS=200");
+	envStrings.push_back("HOST=" + _header["Host"]);
 	envStrings.push_back("SERVER_NAME=" + this->config.serverName);
 	envStrings.push_back("SERVER_PORT=" + portStr.str());
 	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);
