@@ -1,5 +1,6 @@
 #!usr/bin/python3
-import os
+import os, cgi
+import cgitb; cgitb.enable()
 from jinja2 import Template
 
 files = []
@@ -16,13 +17,14 @@ template_str = """
 	</head>
 	<body>
 		<h1>Todos os arquivos</h1>
-		<form method="GET" action="/cgi-bin/list_files.py">
+		<form method="POST" action="/cgi-bin/delete.py">
 			<select name="file">
 				<option value="">Selecione um arquivo</option>
 				{% for file in files %}
 					<option value="{{ file }}">{{ file }}</option>
 				{% endfor %}
 			</select>
+			<button>Eliminar</button>
 		</form>
 	</body>
 </html>
