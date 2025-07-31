@@ -31,8 +31,11 @@ class ServerConfig
 			std::string index;
 			bool autoindex;
 			bool isCgi;
+			bool isRedirection;
 			std::string cgiExtension;
 			std::string cgiPath;
+			std::string redirectPath;
+			int redirectStatusCode;
 			std::vector<std::string> allowedMethods;
 		};
 
@@ -71,4 +74,5 @@ bool parseClosedBlockLine(const std::string& line);
 bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server);
 bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar);
 bool parseCgiPathLine(const std::string& line, std::string& pathVar);
+bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& location);
 # endif

@@ -165,7 +165,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	canUpload << this->config.uploadAuthorization;
 	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
 	envStrings.push_back("UPLOAD_AUTHORIZATION=" + canUpload.str());
-	
+
 	if (method == "POST" || method == "DELETE") {
 		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
 		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
@@ -278,6 +278,27 @@ bool hasMethod(const ServerConfig::LocationArgs& route, const std::string& sentM
 	return false;
 }
 
+std::string redirectResponse(const ServerConfig::LocationArgs& route)
+{
+	status_messages[300] = "Multiple Choices";
+	status_messages[301] = "Moved Permanently";
+	status_messages[302] = "Found";
+	status_messages[303] = "See Other";
+	status_messages[304] = "Not Modified";
+	status_messages[305] = "Use Proxy";
+	status_messages[307] = "Temporary Redirect";
+	status_messages[308] = "Permanent Redirect";
+	std::stringstream response;
+
+	response << "HTTP/1.1 " << route.redirectStatusCode << status_messages[route.redirectStatusCode] << "\n"
+	<< "Location: " << route.redirectPath << "\n"
+	<< "Content-Type: text/html\n"
+	<< "Content-Length: 0\n"
+	<< "Host: webserver.com\n\n";
+
+	return response.str();
+}
+
 std::string Server::generateHttpResponse (int statusCode)
 {
 	ServerConfig::LocationArgs route = findLocationPath(path);
@@ -291,6 +312,10 @@ std::string Server::generateHttpResponse (int statusCode)
 
 	if ((method == "POST" || method == "DELETE") && (Utils::strToInt(_header["Content-Length"]) > this->config.clientMaxBodySize)) {
 		return serveFile(this->config.errorPages[413], 413);
+	}
+
+	if (route.isRedirection) {
+		return redirectResponse(route);
 	}
 
 	if (route.isCgi) {

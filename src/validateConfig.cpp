@@ -284,19 +284,19 @@ bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server)
 
 	ss >> directive;
 	if (directive != "upload") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> status;
 	if (status != "on" && status != "off") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> root;
 	if (Utils::checkTypePath(root) != 0 || !Utils::isValidPath(root.c_str()) || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	server.uploadAuthorization = (status == "on") ? true : false;
@@ -313,13 +313,13 @@ bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
 
 	ss >> directive;
 	if (directive != "cgi_extension") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
 	if ((value != ".php" && value != ".py") || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	extensionVar = value;
@@ -335,13 +335,13 @@ bool parseCgiPathLine(const std::string& line, std::string& pathVar)
 
 	ss >> directive;
 	if (directive != "cgi_path") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
 	if (!ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	pathVar = value;
@@ -349,10 +349,40 @@ bool parseCgiPathLine(const std::string& line, std::string& pathVar)
 	return true;
 }
 
+bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& location)
+{
+	std::stringstream ss(line);
+	std::string directive;
+	int statusCode;
+	std::string path;
+
+	ss >> directive;
+	if (directive != "return") {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+
+	ss >> statusCode;
+	if (ss.fail() || statusCode < 300 || statusCode > 308) {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+
+	ss >> path;
+	if (!ss.eof()) {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+	location.redirectPath = path;
+	location.redirectStatusCode = statusCode;
+	return true;
+}
+
 bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config)
 {
 	ServerConfig::LocationArgs location = ServerConfig::LocationArgs();
 	location.root = config.root;
+	location.isRedirection = false;
 
 	if (!parseLocationPathLine(line, location.path))
 		return false;
@@ -387,6 +417,11 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 			if (!parseCgiPathLine(line, location.cgiPath))
 				return false;
 			location.isCgi = true;
+		}
+		else if (line.find("return") != std::string::npos) {
+			if (!parseRedirectLine(line, location))
+				return false;
+			location.isRedirection = true;
 		}
 		else if (line.find("}") != std::string::npos) {
 			break;

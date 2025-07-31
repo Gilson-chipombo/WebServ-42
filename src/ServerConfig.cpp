@@ -13,7 +13,7 @@
 # include "../includes/webserv.hpp"
 # include <cctype>
 
-ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false)
+ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false), isRedirection(false), redirectStatusCode(0)
 {
 }
 
