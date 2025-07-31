@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/24 17:14:35 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/30 13:43:51 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,9 +65,9 @@ std::string Server::serveFile(std::string& filename, int status)
 	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
 	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
-	<< "Connection: keep-alive" << "\r\n"
-    << "Keep-Alive: timeout=120, max=100"
-    << "Host: webserver.com" << "\r\n"
+	<< "Connection: keep-alive\r\n"
+    << "Keep-Alive: timeout=120, max=100\r\n"
+    << "Host: webserver.com\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -119,48 +119,124 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	return ss.str();
 }
 
-std::string Server::handleCgi(std::string& path)
-{	
+std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route)
+{
 	int pipefd[2];
+	int inputPipe[2];
+
 	pid_t cpid;
 	std::stringstream ss;
-	
-	if (!Utils::isValidBinary(path.c_str()))
-		return serveFile(this->config.errorPages[404], 404);
 
+	struct stat statBuf;
+	if (stat(dirRequest.c_str(), &statBuf) != 0)
+		return serveFile(this->config.errorPages[404], 404);
+	
 	if (pipe(pipefd) == -1)
 		return serveFile(this->config.errorPages[500], 500);
 	
-	cpid = fork();
-	if (cpid == -1)
-		return serveFile(this->config.errorPages[500], 500);
+	if (method == "POST" || "DELETE") {
+		if (pipe(inputPipe) == -1)
+			return serveFile(this->config.errorPages[500], 500);
+	}
 	
-	std::string execPath = (path[0] != '/') ? "./" + path : "." + path;
-	if (cpid == 0) {
-		dup2(pipefd[1], STDOUT_FILENO);
-		close(pipefd[1]);
-		close(pipefd[0]);
+	cpid = fork();
+	if (cpid == -1) {
+		return serveFile(this->config.errorPages[500], 500);
+	}
 		
+	char cwd[1024];
+	getcwd(cwd, sizeof(cwd));
+	std::string execPath = std::string(cwd) + "/" + dirRequest;
+	
+	std::vector<std::string> envStrings;
+	std::stringstream portStr;
+	portStr << this->config.storageLocation;
+	envStrings.push_back("GATEWAY_INTERFACE=CGI/1.1");
+	envStrings.push_back("SCRIPT_FILENAME=" + execPath);
+	envStrings.push_back("REQUEST_METHOD=" + method);
+	envStrings.push_back("REQUEST_URI=" + path);
+	envStrings.push_back("REDIRECT_STATUS=200");
+	envStrings.push_back("HOST=" + _header["Host"]);
+	envStrings.push_back("SERVER_NAME=" + this->config.serverName);
+	envStrings.push_back("SERVER_PORT=" + portStr.str());
+	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);
+	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
+	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
+
+	if (method == "POST" || "DELETE") {
+		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
+		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
+	} else {
+		envStrings.push_back("QUERY_STRING=" + queryString);
+	}
+	
+	std::vector<char *> envp;
+	for (size_t i = 0; i < envStrings.size(); ++i) {
+		char *str = new char[envStrings[i].length() + 1];
+		std::strcpy(str, envStrings[i].c_str());
+		envp.push_back(str);
+	}
+	envp.push_back(NULL);
+
+	if (cpid == 0)
+	{
+		dup2(pipefd[1], STDOUT_FILENO);
+		close(pipefd[0]);
+		close(pipefd[1]);
+
+		if (method == "POST" || "DELETE") {
+			dup2(inputPipe[0], STDIN_FILENO);
+			close(inputPipe[0]);
+			close(inputPipe[1]);
+		}
+
 		char *argv[] = {
+			(char *)route.cgiPath.c_str(),
 			(char *)execPath.c_str(),
 			NULL
 		};
-		char *envp[] = {NULL};
 
-		execve(argv[0], argv, envp);
+		execve(argv[0], argv, envp.data());
 		exit(1);
-	} else {
-		close(pipefd[1]);
-		char buffer[4096];
-		ssize_t bytesRead;
+	}
+	else {
+		if (method == "POST" || "DELETE") {
+			close(inputPipe[0]);
+			write(inputPipe[1], postData.c_str(), postData.length());
+			close(inputPipe[1]);
+		}
 		
+		close(pipefd[1]);
+		ssize_t bytesRead;
+		char buffer[1024];
+
 		while ((bytesRead = read(pipefd[0], buffer, sizeof(buffer))) > 0) {
 			ss.write(buffer, bytesRead);
 		}
 		close(pipefd[0]);
+
+		int status;
+		waitpid(cpid, &status, 0);
 	}
 
-	return ss.str();
+	for (size_t i = 0; i < envp.size() - 1; ++i) {
+		delete[] envp[i];
+	}
+
+	std::string result = ss.str();
+	if (result.find("HTTP/1.1") != 0) {
+		std::stringstream httpResponse;
+		httpResponse
+		<< "HTTP/1.1 200 OK\r\n"
+		<< "Connection: keep-alive\r\n"
+		<< "Keep-Alive: timeout=60, max=100\r\n"
+		<< "Host: webserv.com\r\n"
+		<< result;
+
+		return httpResponse.str();
+	}
+	
+	return result;
 }
 
 std::string Server::generateHttpResponse (int status, const std::string& content)
@@ -172,7 +248,7 @@ std::string Server::generateHttpResponse (int status, const std::string& content
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
 	
 	if (route.isCgi) {
-		return handleCgi(dirFileRequest);
+		return handleCgi(dirFileRequest, route);
 	}
 
 	if (path == route.path) {

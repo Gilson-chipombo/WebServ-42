@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/24 16:57:00 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 14:14:37 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -318,11 +318,33 @@ bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
 	}
 
 	ss >> value;
-	if (value != ".cgi" || !ss.eof()) {
+	if ((value != ".php" && value != ".py") || !ss.eof()) {
 		std::cerr << "Configuration file error in line: " << line << std::endl;
 		return false;
 	}
 	extensionVar = value;
+
+	return true;
+}
+
+bool parseCgiPathLine(const std::string& line, std::string& pathVar)
+{
+	std::string directive;
+	std::string value;
+	std::stringstream ss(line);
+
+	ss >> directive;
+	if (directive != "cgi_path") {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+
+	ss >> value;
+	if (!ss.eof()) {
+		std::cerr << "Configuration file error in line: " << line << std::endl;
+		return false;
+	}
+	pathVar = value;
 
 	return true;
 }
@@ -358,6 +380,11 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 		}
 		else if (line.find("cgi_extension") != std::string::npos) {
 			if (!parseCgiExtensionLine(line, location.cgiExtension))
+				return false;
+			location.isCgi = true;
+		}
+		else if (line.find("cgi_path") != std::string::npos) {
+			if (!parseCgiPathLine(line, location.cgiPath))
 				return false;
 			location.isCgi = true;
 		}

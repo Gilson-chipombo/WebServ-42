@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+	<title>Webserve - Upload de arquivo</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="webserv-bootstrap.css">
+</head>
+
+<body class="body-gradient">
+	<header class="navbar">
+		<div class="container">
+			<div class="navbar-content">
+				<a href="site.html" class="navbar-brand">WebServ</a>
+				<nav>
+					<ul class="navbar-nav">
+						<li><a href="site.html" class="nav-link">Início</a></li>
+						<li><a href="formulario.html" class="nav-link">Formulário</a></li>
+						<li><a href="upload.html" class="nav-link">Upload</a></li>
+						<li><a href="/cgi-bin/list_files.py" class="nav-link">Arquivos</a></li>
+					</ul>
+				</nav>
+			</div>
+		</div>
+	</header>
+	<main class="main-content">
+		<div class="container">
+			<div class="container-form">
+				<div class="text-center md-4">
+					<h1 class="form-header-title">Upload de Arquivos</h1>
+					<p class="form-header-subtitle">Carregue um arquivo para fazer upload no servidor</p>
+				</div>
+				<form action="/cgi-bin/upload.py" method="POST" enctype="multipart/form-data" id="userForm">
+					<div class="form-group">
+						<label for="file" class="form-label-upload">Selecione o arquivo:</label>
+						<input type="file" id="file" name="file" class="form-control-file" required>
+						<button type="submit" class="btn btn-primary">Enviar Arquivo</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</main>
+</body>
+
+</html>
