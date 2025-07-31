@@ -49,6 +49,7 @@ std::string Server::serveFile(std::string& filename, int statusCode)
 	status_messages[404] ="Not Found";
 	status_messages[405] ="Method Not Allowed";
 	status_messages[500] ="Internal Server Error";
+	status_messages[413] ="Content Too Large";
 	
 	std::ifstream file;
 	std::stringstream buffer;
@@ -81,6 +82,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 	status_messages[404] ="Not Found";
 	status_messages[405] ="Method Not Allowed";
 	status_messages[500] ="Internal Server Error";
+	status_messages[413] ="Content Too Large";
 
 	std::stringstream ss;
 	std::stringstream buffer;
@@ -283,6 +285,10 @@ std::string Server::generateHttpResponse (int statusCode, const std::string& con
 	
 	if (!hasMethod(route, method)) {
 		return methodNotAllowed(route);
+	}
+
+	if (method == "POST" || method == "DELETE") && (Utils::strToInt(_header["Content-Length"]) > this->config.clientMaxBodySize)) {
+		return serveFile(this->config.errorPages[413], 413);
 	}
 
 	if (route.isCgi) {
