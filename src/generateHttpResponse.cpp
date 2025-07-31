@@ -161,11 +161,13 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	envStrings.push_back("SERVER_PORT=" + portStr.str());
 	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);
 	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
-	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
-
+	std::stringstream canUpload;
+	canUpload << this->config.uploadAuthorization;
 	if (method == "POST" || method == "DELETE") {
 		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
 		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
+		envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
+		envStrings.push_back("UPLOAD_AUTHORIZATION=" + canUpload.str());
 	} else {
 		envStrings.push_back("QUERY_STRING=" + queryString);
 	}
@@ -287,7 +289,7 @@ std::string Server::generateHttpResponse (int statusCode, const std::string& con
 		return methodNotAllowed(route);
 	}
 
-	if (method == "POST" || method == "DELETE") && (Utils::strToInt(_header["Content-Length"]) > this->config.clientMaxBodySize)) {
+	if ((method == "POST" || method == "DELETE") && (Utils::strToInt(_header["Content-Length"]) > this->config.clientMaxBodySize)) {
 		return serveFile(this->config.errorPages[413], 413);
 	}
 
