@@ -163,11 +163,12 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
 	std::stringstream canUpload;
 	canUpload << this->config.uploadAuthorization;
+	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
+	envStrings.push_back("UPLOAD_AUTHORIZATION=" + canUpload.str());
+	
 	if (method == "POST" || method == "DELETE") {
 		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
 		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
-		envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
-		envStrings.push_back("UPLOAD_AUTHORIZATION=" + canUpload.str());
 	} else {
 		envStrings.push_back("QUERY_STRING=" + queryString);
 	}
@@ -277,9 +278,8 @@ bool hasMethod(const ServerConfig::LocationArgs& route, const std::string& sentM
 	return false;
 }
 
-std::string Server::generateHttpResponse (int statusCode, const std::string& content)
+std::string Server::generateHttpResponse (int statusCode)
 {
-    (void) content;
 	ServerConfig::LocationArgs route = findLocationPath(path);
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);

@@ -48,7 +48,7 @@ class Server {
 		
     public:
         Server(const ServerConfig::ServerArgs& config);
-        std::string generateHttpResponse (int status, const std::string& content);
+        std::string generateHttpResponse (int status);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         int getServerFd(void);
         void setStatus(int _status);
