@@ -15,6 +15,7 @@
 
 # include <iostream>
 # include <fstream>
+# include <sstream>
 # include <vector>
 # include <map>
 # include <sys/stat.h>
@@ -37,6 +38,7 @@ namespace Utils
 	bool isValidPath(const char *path);
 	bool isValidUrl(const std::string &str);
 	bool isValidBinary(const char *filename);
+	size_t strToInt(const std::string& str);
 }
 
 # endif

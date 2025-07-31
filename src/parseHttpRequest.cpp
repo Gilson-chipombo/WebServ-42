@@ -22,6 +22,7 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
     std::string line;
     std::vector<std::string> headers;
     
+	(void)socket_fd;
     while (true)
     {
         std::getline(req_body, line);
@@ -31,12 +32,6 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
     
     std::stringstream item(headers[0]);
     item >> method;
-    if (method != "GET" && method != "POST" && method != "DELETE")
-    {
-        std::string response = generateHttpResponse(405, "content");
-        send(socket_fd, response.c_str(), response.length() , MSG_DONTWAIT);
-        close(socket_fd);
-    }
     
     item >> path;
     size_t pos = path.find("?");

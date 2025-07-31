@@ -48,7 +48,7 @@ class Server {
 		
     public:
         Server(const ServerConfig::ServerArgs& config);
-        std::string generateHttpResponse (int status, const std::string& content);
+        std::string generateHttpResponse (int status);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         int getServerFd(void);
         void setStatus(int _status);
@@ -63,6 +63,7 @@ class Server {
 		std::string serveFile(std::string& filename, int status);
 		std::string serveAutoIndexPage(std::string& dir, int status);
 		std::string handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route);
+		std::string methodNotAllowed(ServerConfig::LocationArgs route);
 };
 #endif
 

@@ -151,7 +151,7 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
         {
             parseHttpRequest(content, caddr_fd);
             status = 200;
-            std::string response = generateHttpResponse(status, content);
+            std::string response = generateHttpResponse(status);
             send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
             clientBuffers->erase(caddr_fd);
 			_header.clear();

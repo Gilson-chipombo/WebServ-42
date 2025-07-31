@@ -13,8 +13,22 @@
 # include "../includes/webserv.hpp"
 # include <cctype>
 
-ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false)
+ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false), isRedirection(false), redirectStatusCode(0)
 {
+}
+
+std::string ServerConfig::LocationArgs::getAllowedMethods()
+{
+	std::string methods;
+	size_t size = allowedMethods.size();
+
+	for (size_t i = 0; i < size; i++) {
+		methods.append(allowedMethods[i]);
+		if (i != size - 1)
+			methods.append(", ");
+	}
+
+	return methods;
 }
 
 void setDefaultRoot(ServerConfig::LocationArgs &loc, const ServerConfig::ServerArgs& config)
@@ -29,6 +43,7 @@ ServerConfig::ServerArgs::ServerArgs()
 	defaultErrorPages[404] = "src/defaultErrorPages/notfound_404.html";
 	defaultErrorPages[405] = "src/defaultErrorPages/methodNotAllowd_405.html";
 	defaultErrorPages[500] = "src/defaultErrorPages/internalErrorServer_500.html";
+	defaultErrorPages[413] = "src/defaultErrorPages/contentTooLarge413.html";
 	
 	this->errorPages = defaultErrorPages;
 	this->uploadAuthorization = false;
