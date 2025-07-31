@@ -63,6 +63,7 @@ class Server {
 		std::string serveFile(std::string& filename, int status);
 		std::string serveAutoIndexPage(std::string& dir, int status);
 		std::string handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route);
+		std::string methodNotAllowed(ServerConfig::LocationArgs route);
 };
 #endif
 

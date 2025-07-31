@@ -17,6 +17,20 @@ ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false)
 {
 }
 
+std::string ServerConfig::LocationArgs::getAllowedMethods()
+{
+	std::string methods;
+	size_t size = allowedMethods.size();
+
+	for (size_t i = 0; i < size; i++) {
+		methods.append(allowedMethods[i]);
+		if (i != size - 1)
+			methods.append(", ");
+	}
+
+	return methods;
+}
+
 void setDefaultRoot(ServerConfig::LocationArgs &loc, const ServerConfig::ServerArgs& config)
 {
 	loc.root = config.root;

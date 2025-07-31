@@ -24,6 +24,8 @@ class ServerConfig
 		struct LocationArgs
 		{
 			LocationArgs();
+			bool hasMethod(const std::string& sentMethod);
+			std::string getAllowedMethods();
 			std::string path;
 			std::string root;
 			std::string index;
