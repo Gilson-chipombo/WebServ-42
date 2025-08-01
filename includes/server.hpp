@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/01 11:52:05 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/01 12:19:45 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 #include "ServerConfig.hpp"
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 
 class ServerConfig;
 
@@ -27,7 +28,6 @@ class Server {
     private:
         struct sockaddr_in saddr;
         std::vector<int> _client_fds;
-        // std::map<int, std::string>
         int _port;
         int _server_fd;
         int _epoll_fd;
@@ -36,15 +36,18 @@ class Server {
         bool _running;
         std::string method;
         std::string path;
+        std::string queryString;
+        std::string postData;
         std::string http;
 		ServerConfig::ServerArgs config;
+		std::map<std::string, std::string> _header;
     
         void initSocket();
         void run();
 		
     public:
         Server(const ServerConfig::ServerArgs& config);
-        std::string generateHttpResponse (int status, const std::string& content);
+        std::string generateHttpResponse (int status);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         void setStatus(int _status);
         int getPort( void );
@@ -59,7 +62,8 @@ class Server {
 		ServerConfig::LocationArgs findLocationPath(std::string& path);
 		std::string serveFile(std::string& filename, int status);
 		std::string serveAutoIndexPage(std::string& dir, int status);
-		std::string handleCgi(std::string& path);
+		std::string handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route);
+		std::string methodNotAllowed(ServerConfig::LocationArgs route);
 };
 #endif
 

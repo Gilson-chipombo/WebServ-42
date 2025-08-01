@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/01 11:50:37 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/01 12:27:30 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,13 +75,32 @@ void Server::initSocket() {
 static void defineVhost(Server * serv)
 {
     ServerConfig::ServerArgs configs = serv->getServerArgs();
-    std::ofstream etc("/etc/hosts");
-    if (!etc.is_open())
+    std::string line;
+    std::string result;
+
+    std::ifstream etci("/etc/hosts");
+    if (!etci.is_open())
     {
         Announcer::warning("Server", "Virtual host not defined");
         return ;
     }
-    etc << "127.0.0.1: " << configs.serverName << "\n";
+    while (getline(etci, line)) {
+        result.append(line + "\n");
+    }
+    etci.close();
+
+	out.str("");
+	out << "127.0.0.1::" << configs.port << " " << configs.serverName + "\n";
+    result.append(out.str());
+
+    std::ofstream etc("/etc/hosts");
+    if (!etc.is_open())
+    {
+        Announcer::warning("Server", "Could not write to /etc/hosts");
+        return ;
+    }
+    etc << result;
+    etc.close();
 }
 
 Server::Server(const ServerConfig::ServerArgs& config)
@@ -131,9 +150,10 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
         {
             parseHttpRequest(content, caddr_fd);
             status = 200;
-            std::string response = generateHttpResponse(status, content);
+            std::string response = generateHttpResponse(status);
             send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
             clientBuffers->erase(caddr_fd);
+			_header.clear();
             close(caddr_fd);
         }
     }

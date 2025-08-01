@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/24 16:53:32 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 10:26:31 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 # include <iostream>
 # include <fstream>
+# include <sstream>
 # include <vector>
 # include <map>
 # include <sys/stat.h>
@@ -37,6 +38,7 @@ namespace Utils
 	bool isValidPath(const char *path);
 	bool isValidUrl(const std::string &str);
 	bool isValidBinary(const char *filename);
+	size_t strToInt(const std::string& str);
 }
 
 # endif

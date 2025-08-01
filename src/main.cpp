@@ -26,10 +26,6 @@ int	main(int ac, char **av)
 	std::vector<ServerConfig::ServerArgs> servers = config.getAllServers();
 	std::map<int, Server*> servs;
 	
-	out << "Number Serves: " << servers.size();
-	Announcer::info("Webserv", out.str());
-	out.str("");
-	
 	for (size_t i = 0; i < servers.size(); i++){
 		Server *server = new Server(servers[i]);
 		server->start();

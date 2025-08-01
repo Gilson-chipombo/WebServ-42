@@ -148,3 +148,12 @@ bool Utils::isWord(const std::string &str)
 	
 	return true;
 }
+
+size_t Utils::strToInt(const std::string& str)
+{
+	std::stringstream ss(str);
+	size_t number;
+
+	ss >> number;
+	return number;
+}
