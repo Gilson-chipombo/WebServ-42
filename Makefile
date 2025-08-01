@@ -6,12 +6,12 @@
 #    By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/10 09:11:57 by ansebast          #+#    #+#              #
-#    Updated: 2025/07/23 08:48:52 by dgermano         ###   ########.fr        #
+#    Updated: 2025/08/01 12:06:13 by dgermano         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 CXX = c++
-FLAGS = -Wall -Wextra -Werror -g -std=c++98
+CXXFLAGS = -Wall -Wextra -Werror -g -std=c++98
 NAME = webserv
 SRC = $(addprefix src/, server.cpp webserv.cpp main.cpp generateHttpResponse.cpp parseHttpRequest.cpp  \
 						ServerConfig.cpp utils.cpp handleClients.cpp multiplexing.cpp handlePost.cpp \
@@ -22,11 +22,11 @@ OBJS = $(SRC:src/%.cpp=build/%.o)
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(CXX) $(FLAGS) $(OBJS) -o $(NAME)
+	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 
 build/%.o: src/%.cpp
 	@mkdir -p build
-	$(CXX) $(FLAGS) -c $< -o $@	
+	$(CXX) $(CXXFLAGS) -c $< -o $@	
 
 clean:
 	rm -rf $(OBJS)
