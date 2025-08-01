@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/29 11:19:00 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/01 11:47:05 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,6 +70,7 @@ std::string getIpPort(int fd)
     uint8_t d = ip_num & 0xFF;
     out.str("");
     out << static_cast<int>(a) << "." << static_cast<int>(b) << "." << static_cast<int>(c) << "." << static_cast<int>(d) << ":" << ntohs(caddr.sin_port);
+    return out.str();
 }
 
 void handleClients::listen(std::map<int, Server*> servs)
