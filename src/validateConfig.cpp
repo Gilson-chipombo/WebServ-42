@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/24 16:57:00 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 14:14:37 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -284,19 +284,19 @@ bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server)
 
 	ss >> directive;
 	if (directive != "upload") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> status;
 	if (status != "on" && status != "off") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> root;
 	if (Utils::checkTypePath(root) != 0 || !Utils::isValidPath(root.c_str()) || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	server.uploadAuthorization = (status == "on") ? true : false;
@@ -313,13 +313,13 @@ bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
 
 	ss >> directive;
 	if (directive != "cgi_extension") {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
 	ss >> value;
-	if (value != ".cgi" || !ss.eof()) {
-		std::cerr << "Configuration file error in line: " << line << std::endl;
+	if ((value != ".php" && value != ".py") || !ss.eof()) {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 	extensionVar = value;
@@ -327,10 +327,62 @@ bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
 	return true;
 }
 
+bool parseCgiPathLine(const std::string& line, std::string& pathVar)
+{
+	std::string directive;
+	std::string value;
+	std::stringstream ss(line);
+
+	ss >> directive;
+	if (directive != "cgi_path") {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+
+	ss >> value;
+	if (!ss.eof()) {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+	pathVar = value;
+
+	return true;
+}
+
+bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& location)
+{
+	std::stringstream ss(line);
+	std::string directive;
+	int statusCode;
+	std::string path;
+
+	ss >> directive;
+	if (directive != "return") {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+
+	ss >> statusCode;
+	if (ss.fail() || statusCode < 300 || statusCode > 308) {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+
+	ss >> path;
+	if (!ss.eof()) {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+	location.redirectPath = path;
+	location.redirectStatusCode = statusCode;
+	return true;
+}
+
 bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config)
 {
 	ServerConfig::LocationArgs location = ServerConfig::LocationArgs();
 	location.root = config.root;
+	location.isRedirection = false;
 
 	if (!parseLocationPathLine(line, location.path))
 		return false;
@@ -360,6 +412,16 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 			if (!parseCgiExtensionLine(line, location.cgiExtension))
 				return false;
 			location.isCgi = true;
+		}
+		else if (line.find("cgi_path") != std::string::npos) {
+			if (!parseCgiPathLine(line, location.cgiPath))
+				return false;
+			location.isCgi = true;
+		}
+		else if (line.find("return") != std::string::npos) {
+			if (!parseRedirectLine(line, location))
+				return false;
+			location.isRedirection = true;
 		}
 		else if (line.find("}") != std::string::npos) {
 			break;

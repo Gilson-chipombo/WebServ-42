@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/24 17:14:35 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/30 13:43:51 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,10 +17,7 @@ std::map<int, std::string> status_messages;
 ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 {
 	std::vector<ServerConfig::LocationArgs> locs = this->config.locations;
-	ServerConfig::LocationArgs standard = ServerConfig::LocationArgs();
-	standard.root = this->config.root;
-	standard.index = this->config.index;
-	standard.path = "/";
+	ServerConfig::LocationArgs standard = locs[0];
 	
 	size_t i = 0;
 	while (i < locs.size()) {
@@ -40,10 +37,11 @@ ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 		}
 		i++;
 	}
+
 	return standard;
 }
 
-std::string Server::serveFile(std::string& filename, int status)
+std::string Server::serveFile(std::string& filename, int statusCode)
 {
 	status_messages[200] ="OK";
 	status_messages[400] ="Bad Request";
@@ -51,6 +49,7 @@ std::string Server::serveFile(std::string& filename, int status)
 	status_messages[404] ="Not Found";
 	status_messages[405] ="Method Not Allowed";
 	status_messages[500] ="Internal Server Error";
+	status_messages[413] ="Content Too Large";
 	
 	std::ifstream file;
 	std::stringstream buffer;
@@ -62,12 +61,12 @@ std::string Server::serveFile(std::string& filename, int status)
 	}
 	buffer << file.rdbuf();
 	file.close();
-	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
+	ss << "HTTP/1.1 " << statusCode << " " << status_messages.at(statusCode) << "\r\n"
 	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
-	<< "Connection: keep-alive" << "\r\n"
-    << "Keep-Alive: timeout=120, max=100"
-    << "Host: webserver.com" << "\r\n"
+	<< "Connection: keep-alive\r\n"
+    << "Keep-Alive: timeout=120, max=100\r\n"
+    << "Host: webserver.com\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -75,7 +74,7 @@ std::string Server::serveFile(std::string& filename, int status)
 	
 }
 
-std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
+std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 {
 	status_messages[200] ="OK";
 	status_messages[400] ="Bad Request";
@@ -83,6 +82,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	status_messages[404] ="Not Found";
 	status_messages[405] ="Method Not Allowed";
 	status_messages[500] ="Internal Server Error";
+	status_messages[413] ="Content Too Large";
 
 	std::stringstream ss;
 	std::stringstream buffer;
@@ -107,7 +107,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	buffer << "</ul></body></html>";
 	closedir(d);
 	
-	ss << "HTTP/1.1 " << status << " " << status_messages.at(status) << "\r\n"
+	ss << "HTTP/1.1 " << statusCode << " " << status_messages.at(statusCode) << "\r\n"
 	<< "Content-Type: text/html\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
     << "Connection: keep-alive" << "\r\n"
@@ -119,74 +119,221 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int status)
 	return ss.str();
 }
 
-std::string Server::handleCgi(std::string& path)
-{	
+std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route)
+{
 	int pipefd[2];
+	int inputPipe[2];
+
 	pid_t cpid;
 	std::stringstream ss;
-	
-	if (!Utils::isValidBinary(path.c_str()))
-		return serveFile(this->config.errorPages[404], 404);
 
+	struct stat statBuf;
+	if (stat(dirRequest.c_str(), &statBuf) != 0)
+		return serveFile(this->config.errorPages[404], 404);
+	
 	if (pipe(pipefd) == -1)
 		return serveFile(this->config.errorPages[500], 500);
 	
-	cpid = fork();
-	if (cpid == -1)
-		return serveFile(this->config.errorPages[500], 500);
+	if (method == "POST" || method == "DELETE") {
+		if (pipe(inputPipe) == -1)
+			return serveFile(this->config.errorPages[500], 500);
+	}
 	
-	std::string execPath = (path[0] != '/') ? "./" + path : "." + path;
-	if (cpid == 0) {
-		dup2(pipefd[1], STDOUT_FILENO);
-		close(pipefd[1]);
-		close(pipefd[0]);
+	cpid = fork();
+	if (cpid == -1) {
+		return serveFile(this->config.errorPages[500], 500);
+	}
 		
+	char cwd[1024];
+	getcwd(cwd, sizeof(cwd));
+	std::string execPath = std::string(cwd) + "/" + dirRequest;
+	
+	std::vector<std::string> envStrings;
+	std::stringstream portStr;
+	portStr << this->config.storageLocation;
+	envStrings.push_back("GATEWAY_INTERFACE=CGI/1.1");
+	envStrings.push_back("SCRIPT_FILENAME=" + execPath);
+	envStrings.push_back("REQUEST_METHOD=" + method);
+	envStrings.push_back("REQUEST_URI=" + path);
+	envStrings.push_back("REDIRECT_STATUS=200");
+	envStrings.push_back("HOST=" + _header["Host"]);
+	envStrings.push_back("SERVER_NAME=" + this->config.serverName);
+	envStrings.push_back("SERVER_PORT=" + portStr.str());
+	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);
+	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
+	std::stringstream canUpload;
+	canUpload << this->config.uploadAuthorization;
+	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
+	envStrings.push_back("UPLOAD_AUTHORIZATION=" + canUpload.str());
+
+	if (method == "POST" || method == "DELETE") {
+		envStrings.push_back("CONTENT_TYPE=" + _header["Content-Type"]);
+		envStrings.push_back("CONTENT_LENGTH=" + _header["Content-Length"]);
+	} else {
+		envStrings.push_back("QUERY_STRING=" + queryString);
+	}
+	
+	std::vector<char *> envp;
+	for (size_t i = 0; i < envStrings.size(); ++i) {
+		char *str = new char[envStrings[i].length() + 1];
+		std::strcpy(str, envStrings[i].c_str());
+		envp.push_back(str);
+	}
+	envp.push_back(NULL);
+
+	if (cpid == 0)
+	{
+		dup2(pipefd[1], STDOUT_FILENO);
+		close(pipefd[0]);
+		close(pipefd[1]);
+
+		if (method == "POST" || method == "DELETE") {
+			dup2(inputPipe[0], STDIN_FILENO);
+			close(inputPipe[0]);
+			close(inputPipe[1]);
+		}
+
 		char *argv[] = {
+			(char *)route.cgiPath.c_str(),
 			(char *)execPath.c_str(),
 			NULL
 		};
-		char *envp[] = {NULL};
 
-		execve(argv[0], argv, envp);
+		execve(argv[0], argv, envp.data());
 		exit(1);
-	} else {
-		close(pipefd[1]);
-		char buffer[4096];
-		ssize_t bytesRead;
+	}
+	else {
+		if (method == "POST" || method == "DELETE") {
+			close(inputPipe[0]);
+			write(inputPipe[1], postData.c_str(), postData.length());
+			close(inputPipe[1]);
+		}
 		
+		close(pipefd[1]);
+		ssize_t bytesRead;
+		char buffer[1024];
+
 		while ((bytesRead = read(pipefd[0], buffer, sizeof(buffer))) > 0) {
 			ss.write(buffer, bytesRead);
 		}
 		close(pipefd[0]);
+
+		int statusProcess;
+		waitpid(cpid, &statusProcess, 0);
 	}
 
-	return ss.str();
+	for (size_t i = 0; i < envp.size() - 1; ++i) {
+		delete[] envp[i];
+	}
+
+	std::string result = ss.str();
+	if (result.find("HTTP/1.1") != 0) {
+		std::stringstream httpResponse;
+		httpResponse
+		<< "HTTP/1.1 200 OK\r\n"
+		<< "Connection: keep-alive\r\n"
+		<< "Keep-Alive: timeout=60, max=100\r\n"
+		<< "Host: webserv.com\r\n"
+		<< result;
+
+		return httpResponse.str();
+	}
+	
+	return result;
 }
 
-std::string Server::generateHttpResponse (int status, const std::string& content)
+std::string Server::methodNotAllowed(ServerConfig::LocationArgs route)
 {
-    (void) content;
+	std::stringstream response;
+	std::ifstream file;
+	std::stringstream body;
+
+	file.open(this->config.errorPages[405].c_str());
+	if (!file.is_open()) {
+		return serveFile(this->config.errorPages[500], 500);
+	}
+	body << file.rdbuf();
+	file.close();
+	
+	response << "HTTP/1.1 405 Method Not Allowed\n"
+	<< "Content-Type: text/html\n"
+	<< "Content-Length: " << body.str().length() << "\n"
+	<< "Connection: keep-alive\n"
+	<< "Keep-Alive: timeout=60, max=120\n"
+	<< "Allow: " << route.getAllowedMethods() << "\n"
+	<< "Host: webserver.com\n"
+	<< "\n"
+	<< body.str();
+
+	return response.str();
+
+}
+
+bool hasMethod(const ServerConfig::LocationArgs& route, const std::string& sentMethod)
+{
+	for (size_t i = 0; i < route.allowedMethods.size(); i++) {
+		if (sentMethod == route.allowedMethods[i])
+			return true;
+	}
+	return false;
+}
+
+std::string redirectResponse(const ServerConfig::LocationArgs& route)
+{
+	status_messages[300] = "Multiple Choices";
+	status_messages[301] = "Moved Permanently";
+	status_messages[302] = "Found";
+	status_messages[303] = "See Other";
+	status_messages[304] = "Not Modified";
+	status_messages[305] = "Use Proxy";
+	status_messages[307] = "Temporary Redirect";
+	status_messages[308] = "Permanent Redirect";
+	std::stringstream response;
+
+	response << "HTTP/1.1 " << route.redirectStatusCode << status_messages[route.redirectStatusCode] << "\n"
+	<< "Location: " << route.redirectPath << "\n"
+	<< "Content-Type: text/html\n"
+	<< "Content-Length: 0\n"
+	<< "Host: webserver.com\n\n";
+
+	return response.str();
+}
+
+std::string Server::generateHttpResponse (int statusCode)
+{
 	ServerConfig::LocationArgs route = findLocationPath(path);
 	size_t requestPos = path.find(route.path) + route.path.length();
 	std::string request = path.substr(requestPos);
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
 	
+	if (!hasMethod(route, method)) {
+		return methodNotAllowed(route);
+	}
+
+	if ((method == "POST" || method == "DELETE") && (Utils::strToInt(_header["Content-Length"]) > this->config.clientMaxBodySize)) {
+		return serveFile(this->config.errorPages[413], 413);
+	}
+
+	if (route.isRedirection) {
+		return redirectResponse(route);
+	}
+
 	if (route.isCgi) {
-		return handleCgi(dirFileRequest);
+		return handleCgi(dirFileRequest, route);
 	}
 
 	if (path == route.path) {
 		std::string indexFile = route.root + "/" + route.index;
 		if (Utils::checkTypePath(indexFile) == 1) {
-			return serveFile(indexFile, status);
+			return serveFile(indexFile, statusCode);
 		}
 	}
 	
 	if (Utils::checkTypePath(dirFileRequest) == 0){
 		if (route.autoindex)
-			return serveAutoIndexPage(dirFileRequest, status);
+			return serveAutoIndexPage(dirFileRequest, statusCode);
 		return serveFile(this->config.errorPages[403], 403);
 	}
 	
-	return serveFile(dirFileRequest, status);
+	return serveFile(dirFileRequest, statusCode);
 }

@@ -6,7 +6,7 @@
 /*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 16:52:11 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/29 10:10:18 by ansebast         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 #include "ServerConfig.hpp"
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 
 class ServerConfig;
 
@@ -27,7 +28,6 @@ class Server {
     private:
         struct sockaddr_in saddr;
         std::vector<int> _client_fds;
-        // std::map<int, std::string>
         int _port;
         int _server_fd;
         int _epoll_fd;
@@ -36,8 +36,11 @@ class Server {
         bool _running;
         std::string method;
         std::string path;
+        std::string queryString;
+        std::string postData;
         std::string http;
 		ServerConfig::ServerArgs config;
+		std::map<std::string, std::string> _header;
     
         void initSocket();
         void run();
@@ -45,7 +48,7 @@ class Server {
 		
     public:
         Server(const ServerConfig::ServerArgs& config);
-        std::string generateHttpResponse (int status, const std::string& content);
+        std::string generateHttpResponse (int status);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
         int getServerFd(void);
         void setStatus(int _status);
@@ -59,7 +62,8 @@ class Server {
 		ServerConfig::LocationArgs findLocationPath(std::string& path);
 		std::string serveFile(std::string& filename, int status);
 		std::string serveAutoIndexPage(std::string& dir, int status);
-		std::string handleCgi(std::string& path);
+		std::string handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route);
+		std::string methodNotAllowed(ServerConfig::LocationArgs route);
 };
 #endif
 
