@@ -38,8 +38,6 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
     if (!(pos == std::string::npos)) {
 		queryString = path.substr(pos + 1);
 		path = path.substr(0, pos);
-		Announcer::debug("Path", path);
-		Announcer::debug("queryString", queryString);
 	}
     
     item >> http;
