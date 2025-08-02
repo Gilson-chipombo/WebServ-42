@@ -53,7 +53,11 @@ std::string Utils::getContentType(const std::string& filePath)
 	contentTypes[".m4a"] = "audio/mp4";
 	contentTypes[".webp"] = "image/webp";
 
-	std::string extension = filePath.substr(filePath.find_last_of('.'));
+	size_t dotPos = filePath.find_last_of('.');
+	if (dotPos == std::string::npos)
+		return "text/plain";
+
+	std::string extension = filePath.substr(dotPos);
 	std::map<std::string, std::string>::iterator it = contentTypes.find(extension);
 
 	if (it != contentTypes.end())

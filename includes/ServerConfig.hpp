@@ -41,6 +41,7 @@ class ServerConfig
 		struct ServerArgs
 		{
 			ServerArgs();
+			bool hasBaseLocation() const;
 			int port;
 			std::string serverName;
 			std::string root;
@@ -53,6 +54,7 @@ class ServerConfig
 		};
 		void loadConfig(const std::string configFile);
 		std::vector<ServerArgs> getAllServers();
+		bool addServer(const ServerArgs& newServer);
 		
 	private:
 		std::vector<ServerArgs> servers;
@@ -71,6 +73,5 @@ bool parseAutoindexLine(std::string& line, bool& autoindexVar);
 bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar);
 bool parseClosedBlockLine(const std::string& line);
 bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server);
-bool parseCgiLine(const std::string& line, std::string& extensionVar);
 bool parseCgiLine(const std::string& line, std::map<std::string, std::string>& locationCgis);
 # endif

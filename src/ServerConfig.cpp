@@ -13,13 +13,24 @@
 # include "../includes/webserv.hpp"
 # include <cctype>
 
-ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false), isRedirection(false), redirectStatusCode(0)
+ServerConfig::LocationArgs::LocationArgs(): autoindex(false), isCgi(false), isRedirection(false), redirectStatusCode(302)
 {
+}
+
+bool ServerConfig::ServerArgs::hasBaseLocation() const
+{
+	bool result = false;
+
+	for (size_t i = 0; i < this->locations.size(); i++) {
+		if (this->locations[i].path == "/")
+			result = true;
+	}
+	return result;
 }
 
 std::string ServerConfig::LocationArgs::getAllowedMethods()
 {
-	std::string methods;
+	std::string methods = "";
 	size_t size = allowedMethods.size();
 
 	for (size_t i = 0; i < size; i++) {
@@ -47,6 +58,28 @@ ServerConfig::ServerArgs::ServerArgs()
 	
 	this->errorPages = defaultErrorPages;
 	this->uploadAuthorization = false;
+	this->port = -1;
+	this->clientMaxBodySize = 1024;
+}
+
+bool ServerConfig::addServer(const ServerArgs& newServer)
+{
+	if (newServer.port == -1 || newServer.clientMaxBodySize == 0 || 
+		newServer.serverName.empty() || newServer.root.empty() || 
+		newServer.index.empty() || newServer.storageLocation.empty() ||
+		newServer.locations.size() == 0
+	) {
+		Announcer::error("Server-Configuration", "Invalid Server Found");
+		return false;
+	}
+
+	if (!newServer.hasBaseLocation()) {
+		Announcer::error("Server-Configuration", "The server needs to have the base route");
+		return false;
+	}
+
+	servers.push_back(newServer);
+	return true;
 }
 
 void ServerConfig::loadConfig(const std::string configFile)
@@ -131,7 +164,10 @@ void ServerConfig::loadConfig(const std::string configFile)
 					servers.clear();
 					return;
 				}
-				servers.push_back(server);
+				if (!addServer(server)) {
+					servers.clear();
+					return;
+				}
 				break;
 			}
 			else {

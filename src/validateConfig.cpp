@@ -349,6 +349,15 @@ bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& loca
 	return true;
 }
 
+static bool addLocation(std::vector<ServerConfig::LocationArgs>& locations, ServerConfig::LocationArgs& newLocation)
+{
+	if (newLocation.getAllowedMethods().empty())
+		return false;
+
+	locations.push_back(newLocation);
+	return true;
+}
+
 bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config)
 {
 	ServerConfig::LocationArgs location = ServerConfig::LocationArgs();
@@ -397,7 +406,11 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 			return false;
 		}
 	}
-	config.locations.push_back(location);
+
+	if (!addLocation(config.locations, location)) {
+		Announcer::error("Server-Configuration", "Invalid Location Found");
+		return false;
+	}
 	
 	return true;
 }

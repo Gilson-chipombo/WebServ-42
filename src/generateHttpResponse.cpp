@@ -90,6 +90,10 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 
 	std::stringstream ss;
 	std::stringstream buffer;
+	std::string bar = "";
+	if (path[path.length() - 1] != '/')
+		bar = "/";
+
 	DIR *d;
 	struct dirent *dir;
 	
@@ -106,7 +110,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 		std::string name = dir->d_name;
 		if (name == "." || name == "..")
 			continue;
-		buffer << "<li><a href=\"" << path << "/" << name << "\">" << name << "</a></li>";
+		buffer << "<li><a href=\"" << path << bar << name << "\">" << name << "</a></li>";
 	}
 	buffer << "</ul></body></html>";
 	closedir(d);
@@ -308,8 +312,13 @@ std::string redirectResponse(const ServerConfig::LocationArgs& route)
 std::string Server::generateHttpResponse (int statusCode)
 {
 	ServerConfig::LocationArgs route = findLocationPath(path);
-	size_t requestPos = path.find(route.path) + route.path.length();
-	std::string request = path.substr(requestPos);
+	size_t requestPos = path.find(route.path);
+	std::string request = "";
+	
+	if (requestPos != std::string::npos) {
+		requestPos += route.path.length();
+		request = path.substr(requestPos);
+	}
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
 	
 	if (!hasMethod(route, method)) {
