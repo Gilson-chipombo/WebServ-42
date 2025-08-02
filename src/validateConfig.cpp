@@ -78,7 +78,6 @@ bool parseServerNameLine(std::string &line, std::string& nameVar)
 
 bool parseRootLine(std::string &line, std::string& rootVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string key;
 	std::string value;
