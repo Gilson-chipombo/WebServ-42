@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/08/02 23:22:11 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/02 23:36:35 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,7 @@ std::string Server::serveFile(std::string& filename, int statusCode)
 	ss << "HTTP/1.1 " << statusCode << " " << status_messages.at(statusCode) << "\r\n"
 	<< "Content-Type: " << Utils::getContentType(filename) << "\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
-	<< "Connection: "; std::cout << (_header["Connection"].compare("close")) ? "close" : "keep-alive";  std::cout << "\r\n"
+	<< "Connection: "; ss << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive");  ss << "\r\n"
     << "Host: " + config.serverName << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
@@ -109,7 +109,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 	ss << "HTTP/1.1 " << statusCode << " " << status_messages.at(statusCode) << "\r\n"
 	<< "Content-Type: text/html\r\n"
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
-	<< "Connection: "; std::cout << (_header["Connection"].compare("close")) ? "close" : "keep-alive";  std::cout << "\r\n"
+	<< "Connection: "; ss << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive");  ss << "\r\n"
 	<< "Host: webserver.com" << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
@@ -229,7 +229,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		std::stringstream httpResponse;
 		httpResponse
 		<< "HTTP/1.1 200 OK\r\n"
-		<< "Connection: "; std::cout << (_header["Connection"].compare("close")) ? "close" : "keep-alive";  std::cout << "\r\n"
+		<< "Connection: "; httpResponse << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive" );  httpResponse << "\r\n"
 		<< "Keep-Alive: timeout=60, max=100\r\n"
 		<< "Host: \r\n" << config.serverName
 		<< result;
@@ -256,7 +256,7 @@ std::string Server::methodNotAllowed(ServerConfig::LocationArgs route)
 	response << "HTTP/1.1 405 Method Not Allowed\n"
 	<< "Content-Type: text/html\n"
 	<< "Content-Length: " << body.str().length() << "\n"
-	<< "Connection: keep-alive\n"
+	<< "Connection: "; response << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive");  response << "\r\n"
 	<< "Keep-Alive: timeout=60, max=120\n"
 	<< "Allow: " << route.getAllowedMethods() << "\n"
 	<< "Host: \n" << config.serverName

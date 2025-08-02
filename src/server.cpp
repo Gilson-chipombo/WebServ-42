@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/02 23:09:22 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/02 23:46:32 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -152,8 +152,9 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
             std::string response = generateHttpResponse(200);
             send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
             clientBuffers->erase(caddr_fd);
+            if (!_header["Connection"].compare("close") || _header["Connection"].empty())
+                close(caddr_fd);
 			_header.clear();
-            close(caddr_fd);
         }
     }
 }
