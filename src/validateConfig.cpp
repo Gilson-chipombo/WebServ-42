@@ -216,7 +216,6 @@ bool parseClosedBlockLine(const std::string& line)
 
 bool parseAutoindexLine(std::string& line, bool& autoindexVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::string directive;
 	std::string value;
 	std::stringstream ss(line);
