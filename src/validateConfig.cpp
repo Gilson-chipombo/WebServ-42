@@ -37,7 +37,6 @@ bool parsePortLine(const std::string& line, int& portVar)
 	std::stringstream ss(line);
 	std::string listen;
 	int portValue;
-	std::string semicolon;
 
 	ss >> listen;
 	if (listen != "listen") {
@@ -46,15 +45,9 @@ bool parsePortLine(const std::string& line, int& portVar)
 	}
 
 	ss >> portValue;
-	if (ss.fail() || portValue < 1 || portValue > 65535) {
+	if (ss.fail() || portValue < 1 || portValue > 65535 || !ss.eof()) {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
-	}
-
-	ss >> semicolon;
-	if (semicolon != ";" || !ss.eof()) {
-		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
-		return false;	
 	}
 
 	portVar = portValue;
