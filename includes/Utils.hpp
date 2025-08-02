@@ -34,7 +34,7 @@ namespace Utils
 	int checkTypePath(const std::string& path);
 	bool isValidFile(const char *filename);
 	void removeCharEnd(std::string &str, const char value);
-	bool isWord(const std::string &str);
+	bool isValidHostName(const std::string &str);
 	bool isValidPath(const char *path);
 	bool isValidUrl(const std::string &str);
 	bool isValidBinary(const char *filename);

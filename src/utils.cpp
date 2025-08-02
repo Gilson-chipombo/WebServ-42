@@ -136,14 +136,19 @@ bool Utils::isValidUrl(const std::string &str)
 	return true;
 }
 
-bool Utils::isWord(const std::string &str)
+bool Utils::isValidHostName(const std::string &str)
 {
+	std::string validsChars = ".-";
 	size_t i = 0;
-	
-	while (i < str.length()) {
-		if (!std::isalpha(str[i]))
+	size_t len = str.length();
+	if (len == 0 || len > 253)
+		return false;
+	if ((!std::isalpha(str[0]) && !std::isdigit(str[0])) || (!std::isalpha(str[len - 1]) && !std::isdigit(str[len - 1])))
+		return false;
+
+	while (++i < len) {
+		if (!std::isalpha(str[i]) && !std::isdigit(str[i]) && validsChars.find(str[i]) == std::string::npos )
 			return false;
-		i++;
 	}
 	
 	return true;

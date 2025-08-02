@@ -56,7 +56,6 @@ bool parsePortLine(const std::string& line, int& portVar)
 
 bool parseServerNameLine(std::string &line, std::string& nameVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string key;
 	std::string value;
@@ -68,7 +67,7 @@ bool parseServerNameLine(std::string &line, std::string& nameVar)
 	}
 
 	ss >> value;
-	if (!Utils::isWord(value) || !ss.eof()) {
+	if (!Utils::isValidHostName(value) || !ss.eof()) {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
