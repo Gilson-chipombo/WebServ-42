@@ -238,7 +238,6 @@ bool parseAutoindexLine(std::string& line, bool& autoindexVar)
 
 bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::string directive;
 	std::string value;
 	std::stringstream ss(line);
