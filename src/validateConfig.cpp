@@ -325,7 +325,7 @@ bool parseCgiLine(const std::string& line, std::map<std::string, std::string>& l
 	}
 
 	ss >> path;
-	if (path.empty() || !ss.eof()) {
+	if (path.empty() || !Utils::isValidBinary(path.c_str()) || !ss.eof()) {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
