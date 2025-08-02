@@ -305,46 +305,31 @@ bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server)
 	return true;
 }
 
-bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
+bool parseCgiLine(const std::string& line, std::map<std::string, std::string>& locationCgis)
 {
 	std::string directive;
-	std::string value;
+	std::string extension;
+	std::string path;
 	std::stringstream ss(line);
 
 	ss >> directive;
-	if (directive != "cgi_extension") {
+	if (directive != "cgi") {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
-	ss >> value;
-	if ((value != ".php" && value != ".py") || !ss.eof()) {
-		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
-		return false;
-	}
-	extensionVar = value;
-
-	return true;
-}
-
-bool parseCgiPathLine(const std::string& line, std::string& pathVar)
-{
-	std::string directive;
-	std::string value;
-	std::stringstream ss(line);
-
-	ss >> directive;
-	if (directive != "cgi_path") {
+	ss >> extension;
+	if (extension != ".php" && extension != ".py") {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
-	ss >> value;
-	if (!ss.eof()) {
+	ss >> path;
+	if (path.empty() || !ss.eof()) {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
-	pathVar = value;
+	locationCgis[extension] = path;
 
 	return true;
 }
@@ -408,13 +393,8 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 			if (!parseAllowedMehtodsLine(line, location.allowedMethods))
 				return false;
 		}
-		else if (line.find("cgi_extension") != std::string::npos) {
-			if (!parseCgiExtensionLine(line, location.cgiExtension))
-				return false;
-			location.isCgi = true;
-		}
-		else if (line.find("cgi_path") != std::string::npos) {
-			if (!parseCgiPathLine(line, location.cgiPath))
+		else if (line.find("cgi") != std::string::npos) {
+			if (!parseCgiLine(line, location.cgis))
 				return false;
 			location.isCgi = true;
 		}

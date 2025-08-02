@@ -24,6 +24,7 @@ template_str = """
 	                        <li><a href="{{ host }}/formulario.html" class="nav-link">Formulário</a></li>
 	                        <li><a href="{{ host }}/upload.html" class="nav-link">Upload</a></li>
 	                        <li><a href="/cgi-bin/list_files.py" class="nav-link">Arquivos</a></li>
+	                        <li><a href="/cgi-bin/getcookie.php" class="nav-link">Meus Dados</a></li>
 	                    </ul>
 	                </nav>
 	            </div>

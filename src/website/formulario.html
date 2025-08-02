@@ -17,6 +17,7 @@
                         <li><a href="formulario.html" class="nav-link">Formulário</a></li>
                         <li><a href="upload.html" class="nav-link">Upload</a></li>
                         <li><a href="/cgi-bin/list_files.py" class="nav-link">Arquivos</a></li>
+                        <li><a href="/cgi-bin/getcookie.php" class="nav-link">Meus Dados</a></li>
                     </ul>
                 </nav>
             </div>
@@ -29,8 +30,8 @@
                     <h1 class="form-header-title">Cadastro</h1>
                     <p class="form-header-subtitle">Preencha seus dados pessoais</p>
                 </div>
-                <form id="userForm" method="POST" action="/cgi-bin/hello.php">
-                    
+                <form id="userForm" method="POST" action="/cgi-bin/sendcookie.php">
+
                     <div class="form-group">
                         <label for="nome" class="form-label">Nome Completo</label>
                         <input
@@ -41,6 +42,7 @@
                             placeholder="Digite seu nome completo"
                             minlength="2"
                             maxlength="255"
+							required
                         >
                     </div>
                     <div class="form-group">
@@ -53,6 +55,7 @@
                             placeholder="Digite sua idade"
                             min="1"
                             max="120"
+							required
                         >
                     </div>        
 					<button type="submit" class="btn btn-primary btn-block">

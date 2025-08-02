@@ -143,7 +143,8 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	if (cpid == -1) {
 		return serveFile(this->config.errorPages[500], 500);
 	}
-		
+	std::string extension = dirRequest.substr(dirRequest.find_last_of('.'));
+
 	char cwd[1024];
 	getcwd(cwd, sizeof(cwd));
 	std::string execPath = std::string(cwd) + "/" + dirRequest;
@@ -161,6 +162,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	envStrings.push_back("SERVER_PORT=" + portStr.str());
 	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);
 	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
+	envStrings.push_back("HTTP_COOKIE=" + _header["Cookie"]);
 	std::stringstream canUpload;
 	canUpload << this->config.uploadAuthorization;
 	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
@@ -194,7 +196,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		}
 
 		char *argv[] = {
-			(char *)route.cgiPath.c_str(),
+			(char *)route.cgis[extension].c_str(),
 			(char *)execPath.c_str(),
 			NULL
 		};
