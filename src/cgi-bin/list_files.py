@@ -36,7 +36,7 @@ template_str = """
 						<h1 class="form-header-title">Arquivos no servidor</h1>
 						<p class="form-header-subtitle">Lista dos arquivos que foram feito uploads</p>
 					</div>
-					<form method="POST" action="/cgi-bin/delete.py" id="userForm">
+					<form method="DELETE" action="/cgi-bin/delete.py" id="userForm">
 						<div class="form-group">
 							<label for="file" class="form-label">Nome do arquivo</label>
 							<select id="file" name="file" required class="form-control">
