@@ -129,7 +129,6 @@ bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverEr
 
 bool parseIndexLine(std::string& line, std::string& indexVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string key;
 	std::string value;
