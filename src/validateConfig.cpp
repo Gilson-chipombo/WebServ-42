@@ -100,7 +100,6 @@ bool parseRootLine(std::string &line, std::string& rootVar)
 
 bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverErrorPages)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string directive;
 	int statusCode;
