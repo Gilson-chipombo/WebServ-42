@@ -151,7 +151,6 @@ bool parseIndexLine(std::string& line, std::string& indexVar)
 
 bool parseMaxSizeLine(std::string& line, size_t& var)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string directive;
 	size_t value;
