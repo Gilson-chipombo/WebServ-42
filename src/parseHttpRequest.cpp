@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/08/01 12:25:47 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/02 22:41:57 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,7 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
         std::string value = line.substr(pos + 1);
         _header[key] = Utils::trim(value, " ");
     }
-    std::cout << GREEN << req_body.str() << ER << std::endl;
+    // std::cout << GREEN << req_body.str() << ER << std::endl;
     if (method == "POST" || method == "DELETE") {
 		size_t headerEndPos = buffer_client.find("\r\n\r\n");
 		if (headerEndPos != std::string::npos)

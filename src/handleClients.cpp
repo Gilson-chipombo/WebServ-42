@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/01 12:11:54 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/02 22:37:58 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,7 +88,7 @@ void handleClients::listen(std::map<int, Server*> servs)
             else
             {
                 serv = getServer(caddr_fd, servs);
-                if (serv == servs.end()) break;
+                
                 if ((events[i].events & EPOLLIN))
                     serv->second->communicate(&buffers, caddr_fd);
                 else if ((events[i].events & EPOLLERR))
