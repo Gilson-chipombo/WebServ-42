@@ -41,8 +41,12 @@ ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 	return standard;
 }
 
-std::string Server::serveFile(std::string& filename, int statusCode)
+std::string Server::serveFile(std::string& filename, int statusCode, const ServerConfig::LocationArgs& route = ServerConfig::LocationArgs())
 {
+	if (route.isCgi) {
+		return handleCgi(filename, const_cast<ServerConfig::LocationArgs&>(route));
+	}
+
 	status_messages[200] ="OK";
 	status_messages[400] ="Bad Request";
 	status_messages[403] ="Forbidden";
@@ -320,14 +324,10 @@ std::string Server::generateHttpResponse (int statusCode)
 		return redirectResponse(route);
 	}
 
-	if (route.isCgi) {
-		return handleCgi(dirFileRequest, route);
-	}
-
 	if (path == route.path) {
 		std::string indexFile = route.root + "/" + route.index;
 		if (Utils::checkTypePath(indexFile) == 1) {
-			return serveFile(indexFile, statusCode);
+			return serveFile(indexFile, statusCode, route);
 		}
 	}
 	
@@ -337,5 +337,5 @@ std::string Server::generateHttpResponse (int statusCode)
 		return serveFile(this->config.errorPages[403], 403);
 	}
 	
-	return serveFile(dirFileRequest, statusCode);
+	return serveFile(dirFileRequest, statusCode, route);
 }
