@@ -77,7 +77,6 @@ void handleClients(std::map<int, Server*> servs)
                     serv = *server;
                     newClient(epollFd, caddr_fd, &clients);
                     isServerSocket = true;
-                    // Announcer::debug("Handle-Clients", "Creating new client success");
                     break;
                 }
             }
