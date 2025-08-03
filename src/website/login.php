@@ -2,7 +2,7 @@
 <?php
 $sessions_dir = __DIR__ . "/sessions";
 if (!file_exists($sessions_dir)) {
-	mkdir($sessions_dir, 0777, true);
+	mkdir($sessions_dir, 0755, true);
 }
 session_save_path(__DIR__ . "/sessions");
 session_start();

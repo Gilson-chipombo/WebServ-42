@@ -351,8 +351,14 @@ static bool parseRedirectLine(const std::string& line, ServerConfig::LocationArg
 
 static bool addLocation(std::vector<ServerConfig::LocationArgs>& locations, ServerConfig::LocationArgs& newLocation)
 {
-	if (newLocation.getAllowedMethods().empty())
+	if (newLocation.allowedMethods.empty())
 		return false;
+
+	std::string indexFile = newLocation.root + "/" + newLocation.index;
+	if (!newLocation.index.empty()) {
+		if (Utils::checkTypePath(indexFile) != 1 || !Utils::isValidFile(indexFile.c_str()))
+			return false;
+	}
 
 	locations.push_back(newLocation);
 	return true;

@@ -12,8 +12,8 @@ else if ($_SERVER["REQUEST_METHOD"] == "GET") {
 	$age = $_GET["age"] ?? -1;
 }
 
-setcookie("name", $name, time() + 300, "/");
-setcookie("age", $age, time() + 300, "/");
+setcookie("name", $name, time() + 60, "/");
+setcookie("age", $age, time() + 60, "/");
 
 echo "<!DOCTYPE html>
 <html lang=\"en\">
