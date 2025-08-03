@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/02 23:46:32 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/03 00:50:09 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,6 +67,7 @@ void Server::initSocket() {
     setsockopt(_server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     if (bind(_server_fd, (struct sockaddr*)&saddr, sizeof(saddr)) < 0) {
         Announcer::error("Server", "Binding fail");
+        throw std::runtime_error("Fail to association of the port");
         return ;
     }
 }

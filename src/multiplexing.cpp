@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   multiplexing.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:52:57 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 16:55:47 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/08/03 00:23:57 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,6 @@ int createEpollInstance(std::map<int, Server*> servs)
     int epoll_fd = epoll_create(1);
 
     if (epoll_fd == -1) {
-        perror("epoll_create");
         exit(EXIT_FAILURE);
     }
 

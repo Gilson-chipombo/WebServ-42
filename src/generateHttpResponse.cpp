@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/08/02 23:36:35 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/03 00:22:50 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -192,8 +192,8 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		}
 
 		char *argv[] = {
-			(char *)route.cgiPath.c_str(),
-			(char *)execPath.c_str(),
+			const_cast<char*>(route.cgiPath.c_str()),
+			const_cast<char*>(execPath.c_str()),
 			NULL
 		};
 

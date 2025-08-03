@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/08/02 23:23:28 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/03 00:14:19 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,18 +21,31 @@ int	main(int ac, char **av)
 		return 1;
 	}
 	
-	ServerConfig config;
-	config.loadConfig(av[1]);
-	std::vector<ServerConfig::ServerArgs> servers = config.getAllServers();
-	std::map<int, Server*> servs;
-	
-	for (size_t i = 0; i < servers.size(); i++){
-		Server *server = new Server(servers[i]);
-		server->start();
-		servs[server->getServerFd()] = server;
-	}
-	if (servers.size() != 0)
-		handleClients::listen(servs);
+		ServerConfig config;
+		config.loadConfig(av[1]);
+		std::vector<ServerConfig::ServerArgs> servers = config.getAllServers();
+		std::map<int, Server*> servs;
+		
+		for (size_t i = 0; i < servers.size(); i++)
+		{
+			Server *server = new Server(servers[i]);
+			try
+			{
+				server->start();
+			}
+			catch(const std::exception& e)
+			{
+				if (i + 1 == servers.size())
+				{
+					Announcer::error( RED "FATAL ERROR" WHITE, e.what());
+					return 1;
+				}
+			}
+			servs[server->getServerFd()] = server;
+		}
+		
+		if (servers.size() != 0)
+			handleClients::listen(servs);
 	
     return 0;
 }

@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/02 22:37:58 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/03 16:08:05 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,12 +19,15 @@ struct epoll_event handleClients::events[MAX_EVENTS];
 size_t handleClients::nfds = 0;
 int handleClients::epollFd = -1;
 int handleClients::caddr_fd = -1;
+int last_client_fd = 0;
 
 void newClient(int epollFd, int _server_fd, Server* server)
 {
     try
     {
         int client_fd = acceptClient(_server_fd);
+        if (!client_fd)
+            std::runtime_error("Error accepting connection");
         server->setClient(client_fd);
         addEpollInstance(epollFd, client_fd);
         out.str("");
@@ -33,19 +36,27 @@ void newClient(int epollFd, int _server_fd, Server* server)
     }
     catch(const std::exception& e)
     {
-        Announcer::error("Server", std::string(e.what()) + "\n");
+        Announcer::error("Server", std::string(e.what()));
+        std::runtime_error(e.what());
     }
 }
 
 int acceptClient(int serverFd)
 {
     struct sockaddr_in caddr;
+    int client_fd = -1;
     socklen_t addrlen = sizeof(caddr);
-    int client_fd = accept(serverFd, (struct sockaddr *)&caddr, &addrlen);
-
-    if (client_fd == -1)
+    if (last_client_fd > 1020)
         std::runtime_error("Error accepting connection");
-    setNonBlocking(client_fd);
+    else
+    {
+        client_fd = accept(serverFd, (struct sockaddr *)&caddr, &addrlen);
+        out.str("");
+        out << last_client_fd;
+        last_client_fd = client_fd;
+        setNonBlocking(client_fd);
+        return client_fd;
+    }
     return client_fd;
 }
 
@@ -84,7 +95,18 @@ void handleClients::listen(std::map<int, Server*> servs)
             caddr_fd = events[i].data.fd;
             serv = servs.find(caddr_fd);
             if(serv != servs.end())
-                newClient(epollFd, caddr_fd, serv->second);
+            {
+                try
+                {
+                    newClient(epollFd, caddr_fd, serv->second);
+                }
+                catch(const std::exception& e)
+                {
+                    std::cerr << e.what() << '\n';
+                }
+                
+
+            }
             else
             {
                 serv = getServer(caddr_fd, servs);
