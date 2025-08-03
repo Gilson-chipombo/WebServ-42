@@ -1,5 +1,5 @@
 build/
 src/*.o
 webserv
-src/website/uploads
-src/website/sessions/
+www/uploads
+www/websites/default/sessions/
