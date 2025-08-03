@@ -68,10 +68,6 @@ bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverEr
 bool parseIndexLine(std::string& line, std::string& indexVar);
 bool parseMaxSizeLine(std::string& line, size_t& var);
 bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerArgs& config);
-bool parseLocationPathLine(std::string &line, std::string& pathVar);
-bool parseAutoindexLine(std::string& line, bool& autoindexVar);
-bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar);
 bool parseClosedBlockLine(const std::string& line);
 bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server);
-bool parseCgiLine(const std::string& line, std::map<std::string, std::string>& locationCgis);
 # endif

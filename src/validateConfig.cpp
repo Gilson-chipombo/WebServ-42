@@ -171,7 +171,7 @@ bool parseMaxSizeLine(std::string& line, size_t& var)
 	return true;
 }
 
-bool parseLocationPathLine(std::string &line, std::string& pathVar)
+static bool parseLocationPathLine(std::string &line, std::string& pathVar)
 {
 	std::string directive;
 	std::string value;
@@ -214,7 +214,7 @@ bool parseClosedBlockLine(const std::string& line)
 	return true;
 }
 
-bool parseAutoindexLine(std::string& line, bool& autoindexVar)
+static bool parseAutoindexLine(std::string& line, bool& autoindexVar)
 {
 	std::string directive;
 	std::string value;
@@ -236,7 +236,7 @@ bool parseAutoindexLine(std::string& line, bool& autoindexVar)
 	return true;
 }
 
-bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar)
+static bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar)
 {
 	std::string directive;
 	std::string value;
@@ -291,7 +291,7 @@ bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server)
 	return true;
 }
 
-bool parseCgiLine(const std::string& line, std::map<std::string, std::string>& locationCgis)
+static bool parseCgiLine(const std::string& line, std::map<std::string, std::string>& locationCgis)
 {
 	std::string directive;
 	std::string extension;
@@ -320,7 +320,7 @@ bool parseCgiLine(const std::string& line, std::map<std::string, std::string>& l
 	return true;
 }
 
-bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& location)
+static bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& location)
 {
 	std::stringstream ss(line);
 	std::string directive;
