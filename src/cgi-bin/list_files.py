@@ -60,7 +60,7 @@ template_str = """
 template = Template(template_str)
 html = template.render(
 	files=files,
-	host="http://" + os.environ.get("HOST")
+	host="http://" + os.environ.get("HTTP_HOST")
 )
 
 print("Content-Type: text/html\n")
