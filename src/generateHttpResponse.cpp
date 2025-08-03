@@ -159,13 +159,13 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	
 	std::vector<std::string> envStrings;
 	std::stringstream portStr;
-	portStr << this->config.storageLocation;
+	portStr << this->config.port;
 	envStrings.push_back("GATEWAY_INTERFACE=CGI/1.1");
 	envStrings.push_back("SCRIPT_FILENAME=" + execPath);
 	envStrings.push_back("REQUEST_METHOD=" + method);
 	envStrings.push_back("REQUEST_URI=" + path);
 	envStrings.push_back("REDIRECT_STATUS=200");
-	envStrings.push_back("HOST=" + _header["Host"]);
+	envStrings.push_back("HTTP_HOST=" + _header["Host"]);
 	envStrings.push_back("SERVER_NAME=" + this->config.serverName);
 	envStrings.push_back("SERVER_PORT=" + portStr.str());
 	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);

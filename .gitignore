@@ -2,6 +2,4 @@ build/
 src/*.o
 webserv
 src/website/uploads
-.nfs00000001040e0317000000df
-.nfs00000001040e0318000000f6
-.nfs00000001040f5e16000000b6
+src/website/sessions/

@@ -48,9 +48,11 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
     {
         std::string line = *it;
         size_t pos = line.find(':');
-        std::string key = line.substr(0, pos);
+        std::string key =line.substr(0, pos);
+		key =  Utils::trim(key, "\n \t\r");
         std::string value = line.substr(pos + 1);
-        _header[key] = Utils::trim(value, " ");
+		value = Utils::trim(value, "\n \t\r");
+        _header[key] = value;
     }
     std::cout << GREEN << req_body.str() << ER << std::endl;
     if (method == "POST" || method == "DELETE") {
