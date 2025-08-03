@@ -12,6 +12,9 @@ else if ($_SERVER["REQUEST_METHOD"] == "GET") {
 	$age = $_GET["age"] ?? -1;
 }
 
+setcookie("name", $name, time() + 60, "/");
+setcookie("age", $age, time() + 60, "/");
+
 echo "<!DOCTYPE html>
 <html lang=\"en\">
 <head>
@@ -20,8 +23,8 @@ echo "<!DOCTYPE html>
 </head>
 <body>
 	<h1>Dados Recebidos</h1>
-	<p><strong>Nome:</strong> ". $name ."</p>
-	<p><strong>Idade:</strong> ". $age . "</p>
+	<p><strong>Nome:</strong> {$name}</p>
+	<p><strong>Idade:</strong> {$age}</p>
 </body>
 </html>
 ";

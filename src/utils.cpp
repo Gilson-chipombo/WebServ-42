@@ -53,7 +53,11 @@ std::string Utils::getContentType(const std::string& filePath)
 	contentTypes[".m4a"] = "audio/mp4";
 	contentTypes[".webp"] = "image/webp";
 
-	std::string extension = filePath.substr(filePath.find_last_of('.'));
+	size_t dotPos = filePath.find_last_of('.');
+	if (dotPos == std::string::npos)
+		return "text/plain";
+
+	std::string extension = filePath.substr(dotPos);
 	std::map<std::string, std::string>::iterator it = contentTypes.find(extension);
 
 	if (it != contentTypes.end())
@@ -136,14 +140,19 @@ bool Utils::isValidUrl(const std::string &str)
 	return true;
 }
 
-bool Utils::isWord(const std::string &str)
+bool Utils::isValidHostName(const std::string &str)
 {
+	std::string validsChars = ".-";
 	size_t i = 0;
-	
-	while (i < str.length()) {
-		if (!std::isalpha(str[i]))
+	size_t len = str.length();
+	if (len == 0 || len > 253)
+		return false;
+	if ((!std::isalpha(str[0]) && !std::isdigit(str[0])) || (!std::isalpha(str[len - 1]) && !std::isdigit(str[len - 1])))
+		return false;
+
+	while (++i < len) {
+		if (!std::isalpha(str[i]) && !std::isdigit(str[i]) && validsChars.find(str[i]) == std::string::npos )
 			return false;
-		i++;
 	}
 	
 	return true;

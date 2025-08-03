@@ -41,8 +41,12 @@ ServerConfig::LocationArgs Server::findLocationPath(std::string& pathRequest)
 	return standard;
 }
 
-std::string Server::serveFile(std::string& filename, int statusCode)
+std::string Server::serveFile(std::string& filename, int statusCode, const ServerConfig::LocationArgs& route = ServerConfig::LocationArgs())
 {
+	if (route.isCgi) {
+		return handleCgi(filename, const_cast<ServerConfig::LocationArgs&>(route));
+	}
+
 	status_messages[200] ="OK";
 	status_messages[400] ="Bad Request";
 	status_messages[403] ="Forbidden";
@@ -86,6 +90,10 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 
 	std::stringstream ss;
 	std::stringstream buffer;
+	std::string bar = "";
+	if (path[path.length() - 1] != '/')
+		bar = "/";
+
 	DIR *d;
 	struct dirent *dir;
 	
@@ -102,7 +110,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 		std::string name = dir->d_name;
 		if (name == "." || name == "..")
 			continue;
-		buffer << "<li><a href=\"" << path << "/" << name << "\">" << name << "</a></li>";
+		buffer << "<li><a href=\"" << path << bar << name << "\">" << name << "</a></li>";
 	}
 	buffer << "</ul></body></html>";
 	closedir(d);
@@ -143,24 +151,26 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	if (cpid == -1) {
 		return serveFile(this->config.errorPages[500], 500);
 	}
-		
+	std::string extension = dirRequest.substr(dirRequest.find_last_of('.'));
+
 	char cwd[1024];
 	getcwd(cwd, sizeof(cwd));
 	std::string execPath = std::string(cwd) + "/" + dirRequest;
 	
 	std::vector<std::string> envStrings;
 	std::stringstream portStr;
-	portStr << this->config.storageLocation;
+	portStr << this->config.port;
 	envStrings.push_back("GATEWAY_INTERFACE=CGI/1.1");
 	envStrings.push_back("SCRIPT_FILENAME=" + execPath);
 	envStrings.push_back("REQUEST_METHOD=" + method);
 	envStrings.push_back("REQUEST_URI=" + path);
 	envStrings.push_back("REDIRECT_STATUS=200");
-	envStrings.push_back("HOST=" + _header["Host"]);
+	envStrings.push_back("HTTP_HOST=" + _header["Host"]);
 	envStrings.push_back("SERVER_NAME=" + this->config.serverName);
 	envStrings.push_back("SERVER_PORT=" + portStr.str());
 	envStrings.push_back("HTTP_USER_AGENT=" + _header["User-Agent"]);
 	envStrings.push_back("HTTP_ACCEPT=" + _header["Accept"]);
+	envStrings.push_back("HTTP_COOKIE=" + _header["Cookie"]);
 	std::stringstream canUpload;
 	canUpload << this->config.uploadAuthorization;
 	envStrings.push_back("UPLOAD_PATH=" + this->config.storageLocation + "/");
@@ -194,7 +204,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		}
 
 		char *argv[] = {
-			(char *)route.cgiPath.c_str(),
+			(char *)route.cgis[extension].c_str(),
 			(char *)execPath.c_str(),
 			NULL
 		};
@@ -302,8 +312,13 @@ std::string redirectResponse(const ServerConfig::LocationArgs& route)
 std::string Server::generateHttpResponse (int statusCode)
 {
 	ServerConfig::LocationArgs route = findLocationPath(path);
-	size_t requestPos = path.find(route.path) + route.path.length();
-	std::string request = path.substr(requestPos);
+	size_t requestPos = path.find(route.path);
+	std::string request = "";
+	
+	if (requestPos != std::string::npos) {
+		requestPos += route.path.length();
+		request = path.substr(requestPos);
+	}
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
 	
 	if (!hasMethod(route, method)) {
@@ -318,14 +333,10 @@ std::string Server::generateHttpResponse (int statusCode)
 		return redirectResponse(route);
 	}
 
-	if (route.isCgi) {
-		return handleCgi(dirFileRequest, route);
-	}
-
 	if (path == route.path) {
 		std::string indexFile = route.root + "/" + route.index;
 		if (Utils::checkTypePath(indexFile) == 1) {
-			return serveFile(indexFile, statusCode);
+			return serveFile(indexFile, statusCode, route);
 		}
 	}
 	
@@ -335,5 +346,5 @@ std::string Server::generateHttpResponse (int statusCode)
 		return serveFile(this->config.errorPages[403], 403);
 	}
 	
-	return serveFile(dirFileRequest, statusCode);
+	return serveFile(dirFileRequest, statusCode, route);
 }

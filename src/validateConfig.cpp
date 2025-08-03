@@ -37,7 +37,6 @@ bool parsePortLine(const std::string& line, int& portVar)
 	std::stringstream ss(line);
 	std::string listen;
 	int portValue;
-	std::string semicolon;
 
 	ss >> listen;
 	if (listen != "listen") {
@@ -46,15 +45,9 @@ bool parsePortLine(const std::string& line, int& portVar)
 	}
 
 	ss >> portValue;
-	if (ss.fail() || portValue < 1 || portValue > 65535) {
+	if (ss.fail() || portValue < 1 || portValue > 65535 || !ss.eof()) {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
-	}
-
-	ss >> semicolon;
-	if (semicolon != ";" || !ss.eof()) {
-		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
-		return false;	
 	}
 
 	portVar = portValue;
@@ -63,7 +56,6 @@ bool parsePortLine(const std::string& line, int& portVar)
 
 bool parseServerNameLine(std::string &line, std::string& nameVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string key;
 	std::string value;
@@ -75,7 +67,7 @@ bool parseServerNameLine(std::string &line, std::string& nameVar)
 	}
 
 	ss >> value;
-	if (!Utils::isWord(value) || !ss.eof()) {
+	if (!Utils::isValidHostName(value) || !ss.eof()) {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
@@ -86,7 +78,6 @@ bool parseServerNameLine(std::string &line, std::string& nameVar)
 
 bool parseRootLine(std::string &line, std::string& rootVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string key;
 	std::string value;
@@ -109,7 +100,6 @@ bool parseRootLine(std::string &line, std::string& rootVar)
 
 bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverErrorPages)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string directive;
 	int statusCode;
@@ -139,7 +129,6 @@ bool parseErrorPagesLine(std::string &line, std::map<int, std::string> &serverEr
 
 bool parseIndexLine(std::string& line, std::string& indexVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string key;
 	std::string value;
@@ -162,7 +151,6 @@ bool parseIndexLine(std::string& line, std::string& indexVar)
 
 bool parseMaxSizeLine(std::string& line, size_t& var)
 {
-	Utils::removeCharEnd(line, ';');
 	std::stringstream ss(line);
 	std::string directive;
 	size_t value;
@@ -183,7 +171,7 @@ bool parseMaxSizeLine(std::string& line, size_t& var)
 	return true;
 }
 
-bool parseLocationPathLine(std::string &line, std::string& pathVar)
+static bool parseLocationPathLine(std::string &line, std::string& pathVar)
 {
 	std::string directive;
 	std::string value;
@@ -226,9 +214,8 @@ bool parseClosedBlockLine(const std::string& line)
 	return true;
 }
 
-bool parseAutoindexLine(std::string& line, bool& autoindexVar)
+static bool parseAutoindexLine(std::string& line, bool& autoindexVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::string directive;
 	std::string value;
 	std::stringstream ss(line);
@@ -249,9 +236,8 @@ bool parseAutoindexLine(std::string& line, bool& autoindexVar)
 	return true;
 }
 
-bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar)
+static bool parseAllowedMehtodsLine(std::string &line, std::vector<std::string>& allowedMethodsVar)
 {
-	Utils::removeCharEnd(line, ';');
 	std::string directive;
 	std::string value;
 	std::stringstream ss(line);
@@ -305,51 +291,36 @@ bool parseUploadLine(std::string& line, ServerConfig::ServerArgs& server)
 	return true;
 }
 
-bool parseCgiExtensionLine(const std::string& line, std::string& extensionVar)
+static bool parseCgiLine(const std::string& line, std::map<std::string, std::string>& locationCgis)
 {
 	std::string directive;
-	std::string value;
+	std::string extension;
+	std::string path;
 	std::stringstream ss(line);
 
 	ss >> directive;
-	if (directive != "cgi_extension") {
+	if (directive != "cgi") {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
 
-	ss >> value;
-	if ((value != ".php" && value != ".py") || !ss.eof()) {
+	ss >> extension;
+	if (extension != ".php" && extension != ".py") {
 		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
 		return false;
 	}
-	extensionVar = value;
+
+	ss >> path;
+	if (path.empty() || !Utils::isValidBinary(path.c_str()) || !ss.eof()) {
+		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
+		return false;
+	}
+	locationCgis[extension] = path;
 
 	return true;
 }
 
-bool parseCgiPathLine(const std::string& line, std::string& pathVar)
-{
-	std::string directive;
-	std::string value;
-	std::stringstream ss(line);
-
-	ss >> directive;
-	if (directive != "cgi_path") {
-		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
-		return false;
-	}
-
-	ss >> value;
-	if (!ss.eof()) {
-		Announcer::error("Server-Configuration", "Configuration file error in line: " + line);
-		return false;
-	}
-	pathVar = value;
-
-	return true;
-}
-
-bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& location)
+static bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& location)
 {
 	std::stringstream ss(line);
 	std::string directive;
@@ -375,6 +346,21 @@ bool parseRedirectLine(const std::string& line, ServerConfig::LocationArgs& loca
 	}
 	location.redirectPath = path;
 	location.redirectStatusCode = statusCode;
+	return true;
+}
+
+static bool addLocation(std::vector<ServerConfig::LocationArgs>& locations, ServerConfig::LocationArgs& newLocation)
+{
+	if (newLocation.allowedMethods.empty())
+		return false;
+
+	std::string indexFile = newLocation.root + "/" + newLocation.index;
+	if (!newLocation.index.empty()) {
+		if (Utils::checkTypePath(indexFile) != 1 || !Utils::isValidFile(indexFile.c_str()))
+			return false;
+	}
+
+	locations.push_back(newLocation);
 	return true;
 }
 
@@ -408,13 +394,8 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 			if (!parseAllowedMehtodsLine(line, location.allowedMethods))
 				return false;
 		}
-		else if (line.find("cgi_extension") != std::string::npos) {
-			if (!parseCgiExtensionLine(line, location.cgiExtension))
-				return false;
-			location.isCgi = true;
-		}
-		else if (line.find("cgi_path") != std::string::npos) {
-			if (!parseCgiPathLine(line, location.cgiPath))
+		else if (line.find("cgi") != std::string::npos) {
+			if (!parseCgiLine(line, location.cgis))
 				return false;
 			location.isCgi = true;
 		}
@@ -431,7 +412,11 @@ bool parseLocation(std::ifstream &file, std::string &line, ServerConfig::ServerA
 			return false;
 		}
 	}
-	config.locations.push_back(location);
+
+	if (!addLocation(config.locations, location)) {
+		Announcer::error("Server-Configuration", "Invalid Location Found");
+		return false;
+	}
 	
 	return true;
 }

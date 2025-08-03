@@ -24,6 +24,7 @@ template_str = """
 	                        <li><a href="{{ host }}/formulario.html" class="nav-link">Formulário</a></li>
 	                        <li><a href="{{ host }}/upload.html" class="nav-link">Upload</a></li>
 	                        <li><a href="/cgi-bin/list_files.py" class="nav-link">Arquivos</a></li>
+	                        <li><a href="/pegar-dados" class="nav-link">Meus Dados</a></li>
 	                    </ul>
 	                </nav>
 	            </div>
@@ -59,7 +60,7 @@ template_str = """
 template = Template(template_str)
 html = template.render(
 	files=files,
-	host="http://" + os.environ.get("HOST")
+	host="http://" + os.environ.get("HTTP_HOST")
 )
 
 print("Content-Type: text/html\n")

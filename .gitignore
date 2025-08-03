@@ -2,3 +2,4 @@ build/
 src/*.o
 webserv
 src/website/uploads
+src/website/sessions/

@@ -60,7 +60,7 @@ class Server {
 		void communicate(std::map<int, std::string>* clientBuffers, int caddr_fd);
 		void start();
 		ServerConfig::LocationArgs findLocationPath(std::string& path);
-		std::string serveFile(std::string& filename, int status);
+		std::string serveFile(std::string& filename, int status, const ServerConfig::LocationArgs& route);
 		std::string serveAutoIndexPage(std::string& dir, int status);
 		std::string handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route);
 		std::string methodNotAllowed(ServerConfig::LocationArgs route);
