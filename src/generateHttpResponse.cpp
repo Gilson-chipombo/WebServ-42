@@ -229,7 +229,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		close(pipefd[0]);
 
 		int statusProcess;
-		waitpid(cpid, &statusProcess, 0);
+		waitpid(cpid, &statusProcess, WNOHANG);
 	}
 
 	for (size_t i = 0; i < envp.size() - 1; ++i) {
@@ -237,14 +237,19 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	}
 
 	std::string result = ss.str();
-	if (result.find("HTTP/1.1") != 0) {
+	if (result.empty()) {
+		return serveFile(this->config.errorPages[500], 500);
+	}
+	if (result.find("HTTP/1.1") == std::string::npos) {
 		std::stringstream httpResponse;
 		httpResponse
 		<< "HTTP/1.1 200 OK\r\n"
 		<< "Connection: keep-alive\r\n"
 		<< "Keep-Alive: timeout=60, max=100\r\n"
-		<< "Host: webserv.com\r\n"
-		<< result;
+		<< "Host: webserv.com\r\n";
+		if (result.find("Content-Type") == std::string::npos)
+			httpResponse << "Content-Type: text/html\r\n\r\n";
+		httpResponse << result;
 
 		return httpResponse.str();
 	}
