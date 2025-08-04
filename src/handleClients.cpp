@@ -83,6 +83,8 @@ void handleClients(std::map<int, Server*> servs)
             if (isServerSocket) break;
             if ((events[i].events & EPOLLIN))
                 serv.second->communicate(&clientBuffers, caddr_fd);
+			else if ((events[i].events & EPOLLOUT))
+                serv.second->communicate(&clientBuffers, caddr_fd);
             else if ((events[i].events & EPOLLERR))
             {
                 out.str("");
