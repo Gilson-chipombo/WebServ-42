@@ -135,6 +135,13 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
 
     if (r_bytes > 0 )
         (*clientBuffers)[caddr_fd].append(buffer, r_bytes);
+	else {
+		if (r_bytes == 0) {
+			close(caddr_fd);
+			clientBuffers->erase(caddr_fd);
+		}
+		return ;
+	}
     std::memset(buffer, 0, BUFFER_SIZE);
 }
 
