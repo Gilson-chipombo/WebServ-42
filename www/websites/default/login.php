@@ -28,10 +28,10 @@ $email = htmlspecialchars($_SESSION["email"] ?? '');
 $loginTime = $_SESSION["login_time"] ?? time();
 $sessionId = session_id();
 
-echo "HTTP/1.1 200 OK\r\n";
-echo "Connection: keep-alive\r\n";
-echo "Content-Type: text/html; charset=UTF-8\r\n";
-echo "\r\n";
+header("HTTP/1.1 200 OK\r\n");
+header("Connection: keep-alive\r\n");
+header("Content-Type: text/html; charset=UTF-8\r\n");
+header("\r\n");
 
 $bodyContent = "";
 if ($email) {

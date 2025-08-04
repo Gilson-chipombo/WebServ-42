@@ -122,7 +122,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
     << "Keep-Alive: timeout=60, max=100"
 	<< "Host: " << _header["Host"] << "\r\n"
 	<< "\r\n"
-	<< buffer.str();
+	<< buffer.str(); 
 	
 	return ss.str();
 }
@@ -130,6 +130,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route)
 {
 	int pipefd[2];
+	int statusProcess = 0;
 	int inputPipe[2];
 
 	pid_t cpid;
@@ -222,14 +223,29 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		close(pipefd[1]);
 		ssize_t bytesRead;
 		char buffer[1024];
+		time_t start = time(NULL);
 
-		while ((bytesRead = read(pipefd[0], buffer, sizeof(buffer))) > 0) {
-			ss.write(buffer, bytesRead);
+		while (true) {
+			bytesRead = read(pipefd[0], buffer, sizeof(buffer));
+			if (bytesRead > 0) {
+				ss.write(buffer, bytesRead);
+			}
+
+			if (time(NULL) - start > 10) {
+				Announcer::error("CGI", "Timeout for CGI");
+				kill(cpid, SIGKILL);
+				waitpid(cpid, &statusProcess, 0);
+				break;
+			}
+
+			pid_t result = waitpid(cpid, &statusProcess, WNOHANG);
+			if (result > 0) {
+				break;
+			} 
+			usleep(300);
 		}
-		close(pipefd[0]);
 
-		int statusProcess;
-		waitpid(cpid, &statusProcess, WNOHANG);
+		close(pipefd[0]);
 	}
 
 	for (size_t i = 0; i < envp.size() - 1; ++i) {
@@ -237,7 +253,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	}
 
 	std::string result = ss.str();
-	if (result.empty()) {
+	if (statusProcess != 0) {
 		return serveFile(this->config.errorPages[500], 500);
 	}
 	if (result.find("HTTP/1.1") == std::string::npos) {
@@ -247,13 +263,12 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		<< "Connection: keep-alive\r\n"
 		<< "Keep-Alive: timeout=60, max=100\r\n"
 		<< "Host: webserv.com\r\n";
-		if (result.find("Content-Type") == std::string::npos)
+		if (result.find("Content-Type") == std::string::npos && result.find("Content-type") == std::string::npos)
 			httpResponse << "Content-Type: text/html\r\n\r\n";
 		httpResponse << result;
 
 		return httpResponse.str();
 	}
-	
 	return result;
 }
 
