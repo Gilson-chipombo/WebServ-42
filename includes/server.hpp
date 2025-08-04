@@ -34,6 +34,7 @@ class Server {
         int nfds;
         int status;
         bool _running;
+        bool _badRequest;
         std::string method;
         std::string path;
         std::string queryString;

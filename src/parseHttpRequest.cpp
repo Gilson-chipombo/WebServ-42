@@ -41,6 +41,9 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
 	}
     
     item >> http;
+	if (!item.eof())
+		_badRequest = true;
+		
     _header[method] = path + " " + http;
     Announcer::info(method, _header[method]);
     

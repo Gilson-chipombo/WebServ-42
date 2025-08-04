@@ -321,7 +321,7 @@ std::string Server::generateHttpResponse (int statusCode)
 	}
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
 
-	if (http != "HTTP/1.1") {
+	if (http != "HTTP/1.1" || _badRequest) {
 		return serveFile(this->config.errorPages[400], 400);
 	}
 
