@@ -17,8 +17,8 @@ int createEpollInstance(std::map<int, Server*> servs)
     int epoll_fd = epoll_create(1);
 
     if (epoll_fd == -1) {
-        perror("epoll_create");
-        exit(EXIT_FAILURE);
+		Announcer::error("Server", "Epoll create fail");
+        return -1;
     }
 
     for (std::map<int, Server*>::iterator server = servs.begin(); server != servs.end(); server++)

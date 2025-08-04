@@ -153,10 +153,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		return serveFile(this->config.errorPages[500], 500);
 	}
 	std::string extension = dirRequest.substr(dirRequest.find_last_of('.'));
-
-	char cwd[1024];
-	getcwd(cwd, sizeof(cwd));
-	std::string execPath = std::string(cwd) + "/" + dirRequest;
+	std::string execPath = dirRequest;
 	
 	std::vector<std::string> envStrings;
 	std::stringstream portStr;
@@ -211,7 +208,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		};
 
 		execve(argv[0], argv, envp.data());
-		exit(1);
+		kill(cpid, SIGKILL);
 	}
 	else {
 		if (method == "POST" || method == "DELETE") {
@@ -223,15 +220,14 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		close(pipefd[1]);
 		ssize_t bytesRead;
 		char buffer[1024];
-		time_t start = time(NULL);
-
+		size_t time = 0;
 		while (true) {
 			bytesRead = read(pipefd[0], buffer, sizeof(buffer));
 			if (bytesRead > 0) {
 				ss.write(buffer, bytesRead);
 			}
 
-			if (time(NULL) - start > 10) {
+			if (time++  > 400000) {
 				Announcer::error("CGI", "Timeout for CGI");
 				kill(cpid, SIGKILL);
 				waitpid(cpid, &statusProcess, 0);
@@ -242,7 +238,6 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 			if (result > 0) {
 				break;
 			} 
-			usleep(300);
 		}
 
 		close(pipefd[0]);
@@ -264,7 +259,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		<< "Keep-Alive: timeout=60, max=100\r\n"
 		<< "Host: webserv.com\r\n";
 		if (result.find("Content-Type") == std::string::npos && result.find("Content-type") == std::string::npos)
-			httpResponse << "Content-Type: text/html\r\n\r\n";
+			return serveFile(config.errorPages[500], 500);
 		httpResponse << result;
 
 		return httpResponse.str();
