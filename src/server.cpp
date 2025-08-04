@@ -66,8 +66,7 @@ void Server::initSocket() {
 
     setsockopt(_server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     if (bind(_server_fd, (struct sockaddr*)&saddr, sizeof(saddr)) < 0) {
-        Announcer::error("Server", "Binding fail");
-        return ;
+		throw std::runtime_error("Binding fail");
     }
 }
 

@@ -27,8 +27,18 @@ int	main(int ac, char **av)
 	
 	for (size_t i = 0; i < servers.size(); i++){
 		Server *server = new Server(servers[i]);
-		server->start();
-		servs[server->getServerFd()] = server;
+		try {
+			server->start();
+			servs[server->getServerFd()] = server;
+		} catch (std::exception &e) {
+			Announcer::error("Server", e.what());
+			delete server;
+			if (i + 1 == servers.size() && servs.empty())
+			{
+				Announcer::error("Server", "There is no server avaliable. Stopping Server");
+				return 1;
+			}
+		}
 	}
 	if (servers.size() != 0)
 		handleClients(servs);
