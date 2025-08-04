@@ -70,7 +70,7 @@ std::string Server::serveFile(std::string& filename, int statusCode, const Serve
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
 	<< "Connection: keep-alive\r\n"
     << "Keep-Alive: timeout=120, max=100\r\n"
-    << "Host: webserver.com\r\n"
+    << "Host: " << _header["Host"] << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -120,7 +120,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
     << "Connection: keep-alive" << "\r\n"
     << "Keep-Alive: timeout=60, max=100"
-	<< "Host: webserver.com" << "\r\n"
+	<< "Host: " << _header["Host"] << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
 	
@@ -271,7 +271,7 @@ std::string Server::methodNotAllowed(ServerConfig::LocationArgs route)
 	<< "Connection: keep-alive\n"
 	<< "Keep-Alive: timeout=60, max=120\n"
 	<< "Allow: " << route.getAllowedMethods() << "\n"
-	<< "Host: webserver.com\n"
+	<< "Host: " << _header["Host"] << "\r\n"
 	<< "\n"
 	<< body.str();
 
@@ -300,11 +300,11 @@ std::string redirectResponse(const ServerConfig::LocationArgs& route)
 	status_messages[308] = "Permanent Redirect";
 	std::stringstream response;
 
-	response << "HTTP/1.1 " << route.redirectStatusCode << status_messages[route.redirectStatusCode] << "\n"
-	<< "Location: " << route.redirectPath << "\n"
-	<< "Content-Type: text/html\n"
-	<< "Content-Length: 0\n"
-	<< "Host: webserver.com\n\n";
+	response << "HTTP/1.1 " << route.redirectStatusCode << status_messages[route.redirectStatusCode] << "\r\n"
+	<< "Location: " << route.redirectPath << "\r\n"
+	<< "Content-Length: 0\r\n"
+	<< "Host: webserver.com\r\n\r\n"
+	<< "Content-Type: text/html\r\n\r\n";
 
 	return response.str();
 }
