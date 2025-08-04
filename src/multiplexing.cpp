@@ -39,7 +39,7 @@ int createEpollInstance(std::map<int, Server*> servs)
 void addEpollInstance(int epollFd, int addToFd)
 {
     struct epoll_event ev;
-    ev.events = EPOLLIN;
+    ev.events = EPOLLIN | EPOLLOUT;
     ev.data.fd = addToFd;
 
     if (epoll_ctl(epollFd, EPOLL_CTL_ADD, addToFd, &ev) == -1)
