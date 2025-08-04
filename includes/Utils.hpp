@@ -39,6 +39,7 @@ namespace Utils
 	bool isValidUrl(const std::string &str);
 	bool isValidBinary(const char *filename);
 	size_t strToInt(const std::string& str);
+	std::string urlDecode(const std::string &str);
 }
 
 # endif

@@ -311,6 +311,7 @@ std::string redirectResponse(const ServerConfig::LocationArgs& route)
 
 std::string Server::generateHttpResponse (int statusCode)
 {
+	path = Utils::urlDecode(path);
 	ServerConfig::LocationArgs route = findLocationPath(path);
 	size_t requestPos = path.find(route.path);
 	std::string request = "";
