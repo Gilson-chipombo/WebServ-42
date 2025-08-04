@@ -17,7 +17,7 @@ int createEpollInstance(std::map<int, Server*> servs)
     int epoll_fd = epoll_create(1);
 
     if (epoll_fd == -1) {
-        perror("epoll_create");
+		Announcer::error("Server", "Epoll Create");
         exit(EXIT_FAILURE);
     }
 

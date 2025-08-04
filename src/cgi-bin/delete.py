@@ -25,14 +25,12 @@ def redirectResponse():
 	print("Location: /cgi-bin/list_files.py\r")
 	print("Connection: keep-alive\r")
 	print("Keep-Alive: timeout=60, max=100\r")
-	print("Host: webserv.com\r\n")
 
 def notFoundResponse():
 	print("HTTP/1.1 404 Not Found\r")
 	print("Connection: keep-alive\r")
 	print("Content-Type: text/html\r")
 	print("Keep-Alive: timeout=60, max=100\r")
-	print("Host: webserv.com\r\n")
 	print(f"""
 <html lang="pt-PT">
 	<head>
@@ -48,7 +46,6 @@ def badRequestResponse():
 	print("Connection: keep-alive\r")
 	print("Content-Type: text/html\r")
 	print("Keep-Alive: timeout=60, max=100\r")
-	print("Host: webserv.com\r\n")
 	print(f"""
 <html lang="pt-PT">
 	<head>

@@ -70,7 +70,7 @@ std::string Server::serveFile(std::string& filename, int statusCode, const Serve
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
 	<< "Connection: keep-alive\r\n"
     << "Keep-Alive: timeout=120, max=100\r\n"
-    << "Host: " << _header["Host"] << "\r\n"
+    << "Host: " << config.serverName << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -120,7 +120,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
     << "Connection: keep-alive" << "\r\n"
     << "Keep-Alive: timeout=60, max=100"
-	<< "Host: " << _header["Host"] << "\r\n"
+	<< "Host: " << config.serverName << "\r\n"
 	<< "\r\n"
 	<< buffer.str(); 
 	
@@ -156,6 +156,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 
 	char cwd[1024];
 	getcwd(cwd, sizeof(cwd));
+	// Announcer::debug("Teste", cwd + std::string(" ") + config.root);
 	std::string execPath = std::string(cwd) + "/" + dirRequest;
 	
 	std::vector<std::string> envStrings;
@@ -262,7 +263,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		<< "HTTP/1.1 200 OK\r\n"
 		<< "Connection: keep-alive\r\n"
 		<< "Keep-Alive: timeout=60, max=100\r\n"
-		<< "Host: webserv.com\r\n";
+		<< "Host: " << config.serverName <<"\r\n";
 		if (result.find("Content-Type") == std::string::npos && result.find("Content-type") == std::string::npos)
 			httpResponse << "Content-Type: text/html\r\n\r\n";
 		httpResponse << result;
@@ -291,7 +292,7 @@ std::string Server::methodNotAllowed(ServerConfig::LocationArgs route)
 	<< "Connection: keep-alive\n"
 	<< "Keep-Alive: timeout=60, max=120\n"
 	<< "Allow: " << route.getAllowedMethods() << "\n"
-	<< "Host: " << _header["Host"] << "\r\n"
+	<< "Host: " << config.serverName << "\r\n"
 	<< "\n"
 	<< body.str();
 
@@ -323,7 +324,6 @@ std::string redirectResponse(const ServerConfig::LocationArgs& route)
 	response << "HTTP/1.1 " << route.redirectStatusCode << status_messages[route.redirectStatusCode] << "\r\n"
 	<< "Location: " << route.redirectPath << "\r\n"
 	<< "Content-Length: 0\r\n"
-	<< "Host: webserver.com\r\n\r\n"
 	<< "Content-Type: text/html\r\n\r\n";
 
 	return response.str();
