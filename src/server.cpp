@@ -108,6 +108,7 @@ Server::Server(const ServerConfig::ServerArgs& config)
     this->_port = config.port;
     this->_server_fd = -1;
     this->_running = false;
+	this->_badRequest = false;
     defineVhost(this);
 }
 
@@ -148,6 +149,7 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
         size_t total = header_end + 4 + getContentLength(content);
         if (content.length() >= total)
         {
+			_badRequest = false;
             parseHttpRequest(content, caddr_fd);
             status = 200;
             std::string response = generateHttpResponse(status);

@@ -20,6 +20,7 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
 {
     std::stringstream req_body(buffer_client);
     std::string line;
+    std::string rest;
     std::vector<std::string> headers;
     
 	(void)socket_fd;
@@ -41,9 +42,10 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
 	}
     
     item >> http;
-	if (!item.eof())
+	item >> rest;
+	if (!rest.empty())
 		_badRequest = true;
-		
+
     _header[method] = path + " " + http;
     Announcer::info(method, _header[method]);
     
