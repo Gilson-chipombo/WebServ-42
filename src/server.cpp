@@ -142,7 +142,6 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
 		}
 		return ;
 	}
-    std::memset(buffer, 0, BUFFER_SIZE);
 }
 
 void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd)
