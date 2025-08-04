@@ -320,7 +320,11 @@ std::string Server::generateHttpResponse (int statusCode)
 		request = path.substr(requestPos);
 	}
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
-	
+
+	if (http != "HTTP/1.1") {
+		return serveFile(this->config.errorPages[400], 400);
+	}
+
 	if (!hasMethod(route, method)) {
 		return methodNotAllowed(route);
 	}

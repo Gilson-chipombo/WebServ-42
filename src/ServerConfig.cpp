@@ -55,6 +55,7 @@ ServerConfig::ServerArgs::ServerArgs()
 	defaultErrorPages[405] = "src/defaultErrorPages/methodNotAllowd_405.html";
 	defaultErrorPages[500] = "src/defaultErrorPages/internalErrorServer_500.html";
 	defaultErrorPages[413] = "src/defaultErrorPages/contentTooLarge413.html";
+	defaultErrorPages[400] = "src/defaultErrorPages/badrequest400.html";
 	
 	this->errorPages = defaultErrorPages;
 	this->uploadAuthorization = false;
