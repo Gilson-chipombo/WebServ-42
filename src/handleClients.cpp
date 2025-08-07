@@ -26,8 +26,8 @@ void newClient(int epollFd, int _server_fd, Server* server)
     try
     {
         int client_fd = acceptClient(_server_fd);
-        if (!client_fd)
-            std::runtime_error("Error accepting connection");
+        if (client_fd <= 0)
+            throw std::runtime_error("Error accepting connection");
         server->setClient(client_fd);
         addEpollInstance(epollFd, client_fd);
         out.str("");
@@ -37,7 +37,7 @@ void newClient(int epollFd, int _server_fd, Server* server)
     catch(const std::exception& e)
     {
         Announcer::error("Server", std::string(e.what()));
-        std::runtime_error(e.what());
+        throw std::runtime_error(e.what());
     }
 }
 
@@ -47,17 +47,18 @@ int acceptClient(int serverFd)
     int client_fd = -1;
     socklen_t addrlen = sizeof(caddr);
     if (last_client_fd > 1020)
-        std::runtime_error("Error accepting connection");
+        throw std::runtime_error("Error accepting connection: too many clients");
     else
     {
         client_fd = accept(serverFd, (struct sockaddr *)&caddr, &addrlen);
+        if (client_fd < 0)
+            throw std::runtime_error("Error accepting connection: accept failed");
         out.str("");
-        out << last_client_fd;
+        out << client_fd;
         last_client_fd = client_fd;
         setNonBlocking(client_fd);
         return client_fd;
     }
-    return client_fd;
 }
 
 std::map<int, Server*>::iterator getServer(int fd, std::map<int, Server*> servs)
@@ -103,7 +104,11 @@ void handleClients::listen(std::map<int, Server*> servs)
                     catch(const std::exception& e)
                     {
                         if (std::string("has problem with recv").compare(e.what()) == 0)
+                        {
                             epoll_ctl(epollFd, EPOLL_CTL_DEL, caddr_fd, &events[i]);
+                            buffers.erase(caddr_fd);
+                            close(caddr_fd);
+                        }
                     }
                 }
                 else if ((events[i].events & EPOLLOUT))
@@ -115,7 +120,11 @@ void handleClients::listen(std::map<int, Server*> servs)
                     catch(const std::exception& e)
                     {
                         if (std::string("Disconnect").compare(e.what()) == 0)
+                        {
                             epoll_ctl(epollFd, EPOLL_CTL_DEL, caddr_fd, &events[i]);
+                            buffers.erase(caddr_fd);
+                            close(caddr_fd);
+                        }
                         Announcer::debug("Server Exp", e.what());
                     }
                 }

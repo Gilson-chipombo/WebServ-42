@@ -141,8 +141,10 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
         if (r_bytes == 0)
             Announcer::info("Server", "Client disconnected");
         else
-            std::runtime_error("has problem with recv");
+            Announcer::error("Server", "Error in recv");
         close(caddr_fd);
+        clientBuffers->erase(caddr_fd);
+        throw std::runtime_error("has problem with recv");
     }
 }
 
@@ -182,7 +184,14 @@ void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_f
         {
             responser[caddr_fd].checked = !responser[caddr_fd].checked;
             std::string response = responser[caddr_fd].response;
-            send(caddr_fd, response.c_str(), response.length(), 0);
+            ssize_t sent = send(caddr_fd, response.c_str(), response.length(), 0);
+            if (sent <= 0)
+            {
+                clientBuffers->erase(caddr_fd);
+                close(caddr_fd);
+                responser[caddr_fd].headers.clear();
+                throw std::runtime_error("Disconnect");
+            }
             clientBuffers->erase(caddr_fd);
             _header.clear();
             close(caddr_fd);

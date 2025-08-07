@@ -214,7 +214,14 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	else {
 		if (method == "POST" || method == "DELETE") {
 			close(inputPipe[0]);
-			write(inputPipe[1], postData.c_str(), postData.length());
+			ssize_t written = write(inputPipe[1], postData.c_str(), postData.length());
+			if (written < 0) {
+				close(inputPipe[1]);
+				close(pipefd[0]);
+				kill(cpid, SIGKILL);
+				waitpid(cpid, &statusProcess, 0);
+				return serveFile(this->config.errorPages[500], 500);
+			}
 			close(inputPipe[1]);
 		}
 		
@@ -226,6 +233,11 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 			bytesRead = read(pipefd[0], buffer, sizeof(buffer));
 			if (bytesRead > 0) {
 				ss.write(buffer, bytesRead);
+			} else if (bytesRead < 0) {
+				Announcer::error("CGI", "Error reading from pipe");
+				kill(cpid, SIGKILL);
+				waitpid(cpid, &statusProcess, 0);
+				break;
 			}
 
 			if (time++  > 400000) {
@@ -344,7 +356,7 @@ std::string Server::generateHttpResponse (int statusCode)
 	if (!hasMethod(route, method)) {
 		return methodNotAllowed(route);
 	}
-	Utils::print("Length: ", _header["Content-Length"]);
+
 	if ((method == "POST" || method == "DELETE") && (Utils::strToInt(_header["Content-Length"]) > this->config.clientMaxBodySize)) {
 		return serveFile(this->config.errorPages[413], 413);
 	}
