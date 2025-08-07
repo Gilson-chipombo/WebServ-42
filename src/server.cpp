@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/07 12:36:57 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 13:38:52 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -182,8 +182,11 @@ void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_f
         {
             responser[caddr_fd].checked = !responser[caddr_fd].checked;
             std::string response = responser[caddr_fd].response;
-            send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
+            send(caddr_fd, response.c_str(), response.length(), 0);
             clientBuffers->erase(caddr_fd);
+            _header.clear();
+            close(caddr_fd);
+
             if (!responser[caddr_fd].headers["Connection"].compare("close") || responser[caddr_fd].headers["Connection"].empty())
             {
                 close(caddr_fd);

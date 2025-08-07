@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/08/07 11:28:24 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 13:28:57 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -344,7 +344,7 @@ std::string Server::generateHttpResponse (int statusCode)
 	if (!hasMethod(route, method)) {
 		return methodNotAllowed(route);
 	}
-
+	Utils::print("Length: ", _header["Content-Length"]);
 	if ((method == "POST" || method == "DELETE") && (Utils::strToInt(_header["Content-Length"]) > this->config.clientMaxBodySize)) {
 		return serveFile(this->config.errorPages[413], 413);
 	}

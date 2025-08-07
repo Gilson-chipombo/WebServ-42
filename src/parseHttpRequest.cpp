@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/08/07 11:48:58 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 13:36:39 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,4 +64,5 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
 		if (headerEndPos != std::string::npos)
 			postData = buffer_client.substr(headerEndPos + 4);
 	}
+    _header = responser[socket_fd].headers;
 }
