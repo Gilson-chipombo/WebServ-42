@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "../includes/server.hpp"
+#include "../includes/handleClients.hpp"
 
 int Server::getServerFd(void){ return this->_server_fd;};
 std::string Server::getPath(void){return path;};
@@ -157,7 +158,8 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
     catch(const std::exception& e)
     {
         const char* msg = e.what();
-        Announcer::error("Server", msg);
+		if (std::string(msg).compare("has problem with recv") != 0)
+        	Announcer::error("Server", msg);
         std::runtime_error(const_cast<char *>(msg));
     }
     std::string& content = (*clientBuffers)[caddr_fd];
@@ -173,6 +175,8 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
             parseHttpRequest(content, caddr_fd); 
             responser[caddr_fd].response = generateHttpResponse(200);
             responser[caddr_fd].checked = true;
+            
+            handleClients::modifySocketEvents(caddr_fd, EPOLLIN | EPOLLOUT);
 			
         }
     }
@@ -192,6 +196,9 @@ void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_f
                 responser[caddr_fd].headers.clear();
                 throw std::runtime_error("Disconnect");
             }
+            
+            handleClients::modifySocketEvents(caddr_fd, EPOLLIN);
+            
             clientBuffers->erase(caddr_fd);
             _header.clear();
             close(caddr_fd);

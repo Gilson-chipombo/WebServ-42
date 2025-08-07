@@ -39,9 +39,19 @@ int createEpollInstance(std::map<int, Server*> servs)
 void addEpollInstance(int epollFd, int addToFd)
 {
     struct epoll_event ev;
-    ev.events = EPOLLIN | EPOLLOUT;
+    ev.events = EPOLLIN;
     ev.data.fd = addToFd;
 
     if (epoll_ctl(epollFd, EPOLL_CTL_ADD, addToFd, &ev) == -1)
         std::runtime_error("Error adding to epoll instance");
+}
+
+void modifyEpollInstance(int epollFd, int fd, uint32_t events)
+{
+    struct epoll_event ev;
+    ev.events = events;
+    ev.data.fd = fd;
+
+    if (epoll_ctl(epollFd, EPOLL_CTL_MOD, fd, &ev) == -1)
+        std::runtime_error("Error modifying epoll instance");
 }

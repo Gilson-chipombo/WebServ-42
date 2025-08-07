@@ -40,6 +40,8 @@ class handleClients
 
     public:
         static void listen(std::map<int, Server*> servs);
+        static void modifySocketEvents(int fd, uint32_t events);
+        static int getEpollFd();
 };
 
 

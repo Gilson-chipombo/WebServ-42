@@ -49,6 +49,7 @@ std::string generateHttpResponse (int status, const std::string& content);
 int acceptClient(int serverFd);
 int createEpollInstance( std::map<int, Server*> servs);
 void addEpollInstance(int epollFd, int addToFd);
+void modifyEpollInstance(int epollFd, int fd, uint32_t events);
 std::string getIpPort(int fd);
 
 # endif

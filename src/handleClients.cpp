@@ -111,8 +111,7 @@ void handleClients::listen(std::map<int, Server*> servs)
                         }
                     }
                 }
-                else if ((events[i].events & EPOLLOUT))
-                {
+				else if ((events[i].events & EPOLLOUT)) {
                     try
                     {
                         serv->second->sendResponse(&buffers, caddr_fd);
@@ -125,10 +124,11 @@ void handleClients::listen(std::map<int, Server*> servs)
                             buffers.erase(caddr_fd);
                             close(caddr_fd);
                         }
-                        Announcer::debug("Server Exp", e.what());
+                        Announcer::info(GREEN "Client" WHITE, e.what());
                     }
                 }
-                else if ((events[i].events & EPOLLERR))
+                
+                if ((events[i].events & EPOLLERR))
                 {
                     out.str("");
                     out << "Error on socket [" << events[i].data.fd << "]" << std::endl;
@@ -140,5 +140,15 @@ void handleClients::listen(std::map<int, Server*> servs)
         }
     }
     close(epollFd);
+}
+
+void handleClients::modifySocketEvents(int fd, uint32_t events)
+{
+    modifyEpollInstance(epollFd, fd, events);
+}
+
+int handleClients::getEpollFd()
+{
+    return epollFd;
 }
 
