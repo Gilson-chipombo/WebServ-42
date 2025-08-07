@@ -19,19 +19,16 @@ int	main(int ac, char **av)
 	{
 		Announcer::error("Webserv", "Usage: ./webserv [server_config/nameFile.conf]");
 		return 1;
-	} else if (ac == 1) {
-		std::string file = "server_config/webserv.conf";
-		av[1] = (char *)file.c_str();
 	}
-	// Utils::print("File: ", file.)
+	std::string file = ac == 2 ? av[1] : "server_config/webserv.conf";
 	ServerConfig config;
-	config.loadConfig(av[1]);
+	config.loadConfig(file);
 	std::vector<ServerConfig::ServerArgs> servers = config.getAllServers();
 	std::map<int, Server*> servs;
 	
 	for (size_t i = 0; i < servers.size(); i++)
 	{
-		Server *server = new Server(servers[i]);
+		Server* server = new Server(servers[i]);
 		try
 		{
 			server->start();
