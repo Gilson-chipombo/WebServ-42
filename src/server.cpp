@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/07 11:46:00 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 12:36:57 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -178,7 +178,6 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
 
 void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_fd)
 {
-    // (void)clientBuffers;
         if(responser[caddr_fd].checked)
         {
             responser[caddr_fd].checked = !responser[caddr_fd].checked;
@@ -188,6 +187,7 @@ void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_f
             if (!responser[caddr_fd].headers["Connection"].compare("close") || responser[caddr_fd].headers["Connection"].empty())
             {
                 close(caddr_fd);
+                responser[caddr_fd].headers.clear();
                 throw std::runtime_error("Disconnect");
             }
         }
