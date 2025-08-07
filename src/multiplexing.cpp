@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   multiplexing.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:52:57 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/24 16:55:47 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/08/07 11:46:39 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 

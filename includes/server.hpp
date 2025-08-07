@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/29 10:10:18 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/08/07 11:21:58 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,12 @@
 class ServerConfig;
 
 class Server {
+
+        struct ResponseInfo {
+            std::string response;
+            std::map<std::string, std::string> headers;
+            bool checked;
+        };
     private:
         struct sockaddr_in saddr;
         std::vector<int> _client_fds;
@@ -35,32 +41,33 @@ class Server {
         int nfds;
         int status;
         bool _running;
-        bool _badRequest;
+        std::map<int, ResponseInfo> responser;
+        std::map<std::string, std::string> _header;
         std::string method;
         std::string path;
         std::string queryString;
         std::string postData;
         std::string http;
 		ServerConfig::ServerArgs config;
-		std::map<std::string, std::string> _header;
     
         void initSocket();
         void run();
-        void handleClients();
 		
     public:
         Server(const ServerConfig::ServerArgs& config);
         std::string generateHttpResponse (int status);
         void  parseHttpRequest(std::string buffer_clint, int socket_id);
-        int getServerFd(void);
         void setStatus(int _status);
+        int getPort( void );
+        int getServerFd(void);
         int getClient(int client);
         int setClient(int client);
         ServerConfig::ServerArgs getServerArgs(void);
         std::string getPath(void);
         ~Server();
 		void communicate(std::map<int, std::string>* clientBuffers, int caddr_fd);
-		void start();
+        void sendResponse(std::map<int, std::string>* clientBuffers, int caddr_fd);
+        void start();
 		ServerConfig::LocationArgs findLocationPath(std::string& path);
 		std::string serveFile(std::string& filename, int status, const ServerConfig::LocationArgs& route);
 		std::string serveAutoIndexPage(std::string& dir, int status);

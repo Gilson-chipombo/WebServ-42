@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/29 09:57:13 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/08/07 11:46:00 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,9 @@ void Server::initSocket() {
 
     setsockopt(_server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     if (bind(_server_fd, (struct sockaddr*)&saddr, sizeof(saddr)) < 0) {
-		throw std::runtime_error("Binding fail");
+        Announcer::error("Server", "Binding fail");
+        throw std::runtime_error("Fail to association of the port");
+        return ;
     }
 }
 
@@ -132,39 +134,63 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
     char buffer[BUFFER_SIZE];
 
     ssize_t r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
-
     if (r_bytes > 0 )
         (*clientBuffers)[caddr_fd].append(buffer, r_bytes);
-	else {
-		if (r_bytes == 0) {
-			close(caddr_fd);
-			clientBuffers->erase(caddr_fd);
-		}
-		return ;
-	}
+    else
+    {
+        if (r_bytes == 0)
+            Announcer::info("Server", "Client disconnected");
+        else
+            std::runtime_error("has problem with recv");
+        close(caddr_fd);
+    }
 }
 
 void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd)
 {
-    getContentOfClient(clientBuffers, caddr_fd);
+    try
+    {
+        getContentOfClient(clientBuffers, caddr_fd);
+    }
+    catch(const std::exception& e)
+    {
+        const char* msg = e.what();
+        Announcer::error("Server", msg);
+        std::runtime_error(const_cast<char *>(msg));
+    }
     std::string& content = (*clientBuffers)[caddr_fd];
     size_t header_end = content.find("\r\n\r\n");
-
     if (header_end != std::string::npos)
     {
+
         size_t total = header_end + 4 + getContentLength(content);
         if (content.length() >= total)
         {
 			_badRequest = false;
-            parseHttpRequest(content, caddr_fd);
-            status = 200;
-            std::string response = generateHttpResponse(status);
-            send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
-            clientBuffers->erase(caddr_fd);
-			_header.clear();
-            close(caddr_fd);
+
+            parseHttpRequest(content, caddr_fd); 
+            responser[caddr_fd].response = generateHttpResponse(200);
+            responser[caddr_fd].checked = true;
+			
         }
     }
+}
+
+void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_fd)
+{
+    // (void)clientBuffers;
+        if(responser[caddr_fd].checked)
+        {
+            responser[caddr_fd].checked = !responser[caddr_fd].checked;
+            std::string response = responser[caddr_fd].response;
+            send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
+            clientBuffers->erase(caddr_fd);
+            if (!responser[caddr_fd].headers["Connection"].compare("close") || responser[caddr_fd].headers["Connection"].empty())
+            {
+                close(caddr_fd);
+                throw std::runtime_error("Disconnect");
+            }
+        }
 }
 
 void Server::start()
