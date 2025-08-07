@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:59:10 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/03 16:08:05 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 10:16:39 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,21 +69,6 @@ std::map<int, Server*>::iterator getServer(int fd, std::map<int, Server*> servs)
     return it;
 };
 
-// std::string getIpPort(int fd)
-// {
-//     struct sockaddr_in caddr;
-//     socklen_t addrlen = sizeof(caddr);
-//     getsockname(fd, reinterpret_cast<struct sockaddr *>(&caddr), &addrlen);
-//     uint32_t ip_num = ntohl(caddr.sin_addr.s_addr);
-//     uint8_t a = (ip_num >> 24) & 0xFF;
-//     uint8_t b = (ip_num >> 16) & 0xFF;
-//     uint8_t c = (ip_num >> 8) & 0xFF;
-//     uint8_t d = ip_num & 0xFF;
-//     out.str("");
-//     out << static_cast<int>(a) << "." << static_cast<int>(b) << "." << static_cast<int>(c) << "." << static_cast<int>(d) << ":" << ntohs(caddr.sin_port);
-//     return out.str();
-// }
-
 void handleClients::listen(std::map<int, Server*> servs)
 {
     epollFd = createEpollInstance(servs);
@@ -99,20 +84,41 @@ void handleClients::listen(std::map<int, Server*> servs)
                 try
                 {
                     newClient(epollFd, caddr_fd, serv->second);
+                    continue;
                 }
                 catch(const std::exception& e)
                 {
                     std::cerr << e.what() << '\n';
                 }
-                
-
             }
             else
             {
                 serv = getServer(caddr_fd, servs);
-                
                 if ((events[i].events & EPOLLIN))
-                    serv->second->communicate(&buffers, caddr_fd);
+                {
+                    try
+                    {
+                        serv->second->communicate(&buffers, caddr_fd);
+                    }
+                    catch(const std::exception& e)
+                    {
+                        if (std::string("has problem with recv").compare(e.what()) == 0)
+                            epoll_ctl(epollFd, EPOLL_CTL_DEL, caddr_fd, &events[i]);
+                    }
+                }
+                else if ((events[i].events & EPOLLOUT))
+                {
+                    try
+                    {
+                        serv->second->sendResponse(&buffers, caddr_fd);
+                    }
+                    catch(const std::exception& e)
+                    {
+                        if (std::string("Disconnect").compare(e.what()) == 0)
+                            epoll_ctl(epollFd, EPOLL_CTL_DEL, caddr_fd, &events[i]);
+                        Announcer::debug("Server Exp", e.what());
+                    }
+                }
                 else if ((events[i].events & EPOLLERR))
                 {
                     out.str("");

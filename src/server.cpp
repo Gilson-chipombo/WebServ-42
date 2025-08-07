@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/03 00:50:09 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 10:26:39 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -135,29 +135,59 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
     ssize_t r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
     if (r_bytes > 0 )
         (*clientBuffers)[caddr_fd].append(buffer, r_bytes);
-    std::memset(buffer, 0, BUFFER_SIZE);
+    else
+    {
+        if (r_bytes == 0)
+            Announcer::info("Server", "Client disconnected");
+        else
+            std::runtime_error("has problem with recv");
+        close(caddr_fd);
+    }
 }
 
 void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd)
 {
-    getContentOfClient(clientBuffers, caddr_fd);
+    try
+    {
+        getContentOfClient(clientBuffers, caddr_fd);
+    }
+    catch(const std::exception& e)
+    {
+        const char* msg = e.what();
+        Announcer::error("Server", msg);
+        std::runtime_error(const_cast<char *>(msg));
+    }
     std::string& content = (*clientBuffers)[caddr_fd];
     size_t header_end = content.find("\r\n\r\n");
-
     if (header_end != std::string::npos)
     {
+
         size_t total = header_end + 4 + getContentLength(content);
         if (content.length() >= total)
         {
-            parseHttpRequest(content, caddr_fd);
-            std::string response = generateHttpResponse(200);
-            send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
-            clientBuffers->erase(caddr_fd);
-            if (!_header["Connection"].compare("close") || _header["Connection"].empty())
-                close(caddr_fd);
-			_header.clear();
+            parseHttpRequest(content, caddr_fd); 
+            responser[caddr_fd].response = generateHttpResponse(200);
+            responser[caddr_fd].checked = true;
+			
         }
     }
+}
+
+void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_fd)
+{
+    // (void)clientBuffers;
+        if(responser[caddr_fd].checked)
+        {
+            responser[caddr_fd].checked = !responser[caddr_fd].checked;
+            std::string response = responser[caddr_fd].response;
+            send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
+            clientBuffers->erase(caddr_fd);
+            if (!responser[caddr_fd].headers["Connection"].compare("close") || responser[caddr_fd].headers["Connection"].empty())
+            {
+                close(caddr_fd);
+                throw std::runtime_error("Disconnect");
+            }
+        }
 }
 
 void Server::start()

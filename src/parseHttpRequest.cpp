@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 20:03:09 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/08/02 23:12:43 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 10:12:09 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,6 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
     std::string line;
     std::vector<std::string> headers;
     
-	(void)socket_fd;
     while (true)
     {
         std::getline(req_body, line);
@@ -43,8 +42,8 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
 	}
     
     item >> http;
-    _header[method] = path + " " + http;
-    Announcer::info(method, _header[method]);
+    responser[socket_fd].headers[method] = path + " " + http;
+    Announcer::info(method, responser[socket_fd].headers[method]);
     
     for (std::vector<std::string>::iterator it = headers.begin() + 1; it != headers.end(); it++)
     {
@@ -52,7 +51,7 @@ void Server::parseHttpRequest(std::string buffer_client, int socket_fd)
         size_t pos = line.find(':');
         std::string key = line.substr(0, pos);
         std::string value = line.substr(pos + 1);
-        _header[key] = Utils::trim(value, " ");
+        responser[socket_fd].headers[key] = Utils::trim(value, " ");
     }
     // std::cout << GREEN << req_body.str() << ER << std::endl;
     if (method == "POST" || method == "DELETE") {

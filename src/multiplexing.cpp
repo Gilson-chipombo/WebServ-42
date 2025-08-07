@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/18 14:52:57 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/03 00:23:57 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/04 10:16:04 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,7 @@ int createEpollInstance(std::map<int, Server*> servs)
 void addEpollInstance(int epollFd, int addToFd)
 {
     struct epoll_event ev;
-    ev.events = EPOLLIN;
+    ev.events = EPOLLIN | EPOLLOUT;
     ev.data.fd = addToFd;
 
     if (epoll_ctl(epollFd, EPOLL_CTL_ADD, addToFd, &ev) == -1)

@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/02 23:58:27 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 10:28:09 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,12 @@
 class ServerConfig;
 
 class Server {
+
+        struct ResponseInfo {
+            std::string response;
+            std::map<std::string, std::string> headers;
+            bool checked;
+        };
     private:
         struct sockaddr_in saddr;
         std::vector<int> _client_fds;
@@ -34,13 +40,14 @@ class Server {
         int nfds;
         int status;
         bool _running;
+        std::map<int, ResponseInfo> responser;
+        std::map<std::string, std::string> _header;
         std::string method;
         std::string path;
         std::string queryString;
         std::string postData;
         std::string http;
 		ServerConfig::ServerArgs config;
-		std::map<std::string, std::string> _header;
     
         void initSocket();
         void run();
@@ -58,7 +65,8 @@ class Server {
         std::string getPath(void);
         ~Server();
 		void communicate(std::map<int, std::string>* clientBuffers, int caddr_fd);
-		void start();
+        void sendResponse(std::map<int, std::string>* clientBuffers, int caddr_fd);
+        void start();
 		ServerConfig::LocationArgs findLocationPath(std::string& path);
 		std::string serveFile(std::string& filename, int status);
 		std::string serveAutoIndexPage(std::string& dir, int status);
