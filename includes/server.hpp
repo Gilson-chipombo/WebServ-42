@@ -6,7 +6,7 @@
 /*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 11:41:01 by dgermano          #+#    #+#             */
-/*   Updated: 2025/08/07 11:21:58 by dgermano         ###   ########.fr       */
+/*   Updated: 2025/08/07 11:44:25 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,7 @@ class Server {
         int nfds;
         int status;
         bool _running;
+        bool _badRequest;
         std::map<int, ResponseInfo> responser;
         std::map<std::string, std::string> _header;
         std::string method;
