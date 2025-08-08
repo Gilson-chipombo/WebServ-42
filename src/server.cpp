@@ -163,6 +163,7 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
         std::runtime_error(const_cast<char *>(msg));
     }
     std::string& content = (*clientBuffers)[caddr_fd];
+	content = Utils::trim(content, " ");
     size_t header_end = content.find("\r\n\r\n");
     if (header_end != std::string::npos)
     {
@@ -170,9 +171,13 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
         if (content.length() >= total)
         {
             _badRequest = false;
-            parseHttpRequest(content, caddr_fd);
-            responser[caddr_fd].response = generateHttpResponse(200);
-
+			if (content == "\r\n\r\n") {
+				_badRequest = true;
+				generateHttpResponse(400);
+			} else {
+				 parseHttpRequest(content, caddr_fd);
+            	responser[caddr_fd].response = generateHttpResponse(200);
+			}
             handleClients::modifySocketEvents(caddr_fd, EPOLLIN | EPOLLOUT);
         }
     }
