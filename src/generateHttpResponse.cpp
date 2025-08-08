@@ -130,7 +130,7 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 
 std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route)
 {
-	int pipefd[2];
+	int outputPipe[2];
 	int statusProcess = 0;
 	int inputPipe[2];
 
@@ -141,7 +141,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	if (stat(dirRequest.c_str(), &statBuf) != 0)
 		return serveFile(this->config.errorPages[404], 404);
 	
-	if (pipe(pipefd) == -1)
+	if (pipe(outputPipe) == -1)
 		return serveFile(this->config.errorPages[500], 500);
 	
 	if (method == "POST" || method == "DELETE") {
@@ -149,10 +149,6 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 			return serveFile(this->config.errorPages[500], 500);
 	}
 	
-	cpid = fork();
-	if (cpid == -1) {
-		return serveFile(this->config.errorPages[500], 500);
-	}
 	std::string extension = dirRequest.substr(dirRequest.find_last_of('.'));
 	std::string execPath = dirRequest;
 	
@@ -190,11 +186,16 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	}
 	envp.push_back(NULL);
 
+	cpid = fork();
+	if (cpid == -1) {
+		return serveFile(this->config.errorPages[500], 500);
+	}
+	
 	if (cpid == 0)
 	{
-		dup2(pipefd[1], STDOUT_FILENO);
-		close(pipefd[0]);
-		close(pipefd[1]);
+		dup2(outputPipe[1], STDOUT_FILENO);
+		close(outputPipe[0]);
+		close(outputPipe[1]);
 
 		if (method == "POST" || method == "DELETE") {
 			dup2(inputPipe[0], STDIN_FILENO);
@@ -217,7 +218,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 			ssize_t written = write(inputPipe[1], postData.c_str(), postData.length());
 			if (written < 0) {
 				close(inputPipe[1]);
-				close(pipefd[0]);
+				close(outputPipe[0]);
 				kill(cpid, SIGKILL);
 				waitpid(cpid, &statusProcess, 0);
 				return serveFile(this->config.errorPages[500], 500);
@@ -225,12 +226,12 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 			close(inputPipe[1]);
 		}
 		
-		close(pipefd[1]);
+		close(outputPipe[1]);
 		ssize_t bytesRead;
 		char buffer[1024];
 		size_t time = 0;
 		while (true) {
-			bytesRead = read(pipefd[0], buffer, sizeof(buffer));
+			bytesRead = read(outputPipe[0], buffer, sizeof(buffer));
 			if (bytesRead > 0) {
 				ss.write(buffer, bytesRead);
 			} else if (bytesRead < 0) {
@@ -253,7 +254,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 			} 
 		}
 
-		close(pipefd[0]);
+		close(outputPipe[0]);
 	}
 
 	for (size_t i = 0; i < envp.size() - 1; ++i) {
