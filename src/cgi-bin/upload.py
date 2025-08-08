@@ -15,12 +15,16 @@ if fileitem.filename:
 		message = 'Uploading files from the clients to the server is not authorized'
 else:
 	message = 'No file was uploaded'
-   
-print (f"""\
-Content-Type: text/html\n
+
+html_content = f"""
 <html>
    <body>
       <p>{message}</p>
    </body>
 </html>
-""")
+"""
+   
+print("Content-Type: text/html\r")
+print("Content-Length: " + str(len(html_content.encode('utf-8'))) + "\r")
+print("\r")
+print(html_content, end="")

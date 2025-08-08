@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   webserv.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:11:37 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/30 12:44:05 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/08/01 12:19:16 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,9 +44,12 @@ class Server;
 extern std::ostringstream out;
 
 void setNonBlocking(int fd);
-void handleClients(std::map<int, Server*> servs);
+void parseHttpRequest(std::string buffer_clint);
+std::string generateHttpResponse (int status, const std::string& content);
 int acceptClient(int serverFd);
 int createEpollInstance( std::map<int, Server*> servs);
 void addEpollInstance(int epollFd, int addToFd);
+void modifyEpollInstance(int epollFd, int fd, uint32_t events);
+std::string getIpPort(int fd);
 
 # endif

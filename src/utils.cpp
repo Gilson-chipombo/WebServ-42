@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.cpp                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/10 09:12:21 by ansebast          #+#    #+#             */
-/*   Updated: 2025/07/24 16:56:45 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/07/28 15:37:08 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,6 +52,7 @@ std::string Utils::getContentType(const std::string& filePath)
 	contentTypes[".wmv"] = "video/x-ms-wmv";
 	contentTypes[".m4a"] = "audio/mp4";
 	contentTypes[".webp"] = "image/webp";
+	contentTypes[".pdf"] = "application/pdf";
 
 	size_t dotPos = filePath.find_last_of('.');
 	if (dotPos == std::string::npos)
@@ -165,4 +166,32 @@ size_t Utils::strToInt(const std::string& str)
 
 	ss >> number;
 	return number;
+}
+
+std::string Utils::urlDecode(const std::string &str)
+{
+    std::string result;
+    for (std::size_t i = 0; i < str.length(); ++i)
+    {
+        if (str[i] == '%' && i + 2 < str.length())
+        {
+            char hex[3] = { str[i + 1], str[i + 2], '\0' };
+            if (isxdigit(hex[0]) && isxdigit(hex[1]))
+            {
+                int value;
+                std::istringstream(hex) >> std::hex >> value;
+                result += static_cast<char>(value);
+                i += 2;
+            }
+            else
+            {
+                result += str[i];
+            }
+        }
+        else
+        {
+            result += str[i];
+        }
+    }
+    return result;
 }

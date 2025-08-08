@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 16:52:20 by dgermano          #+#    #+#             */
-/*   Updated: 2025/07/29 09:57:13 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/08/07 13:38:52 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/server.hpp"
+#include "../includes/handleClients.hpp"
 
 int Server::getServerFd(void){ return this->_server_fd;};
 std::string Server::getPath(void){return path;};
@@ -67,6 +68,7 @@ void Server::initSocket() {
     setsockopt(_server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     if (bind(_server_fd, (struct sockaddr*)&saddr, sizeof(saddr)) < 0) {
         Announcer::error("Server", "Binding fail");
+        throw std::runtime_error("Fail to association of the port");
         return ;
     }
 }
@@ -109,6 +111,9 @@ Server::Server(const ServerConfig::ServerArgs& config)
     this->_port = config.port;
     this->_server_fd = -1;
     this->_running = false;
+	this->_badRequest = false;
+	this->_epoll_fd = -1;
+	this->_server_fd = -1;
     defineVhost(this);
 }
 
@@ -132,32 +137,86 @@ static void getContentOfClient(std::map<int, std::string>* clientBuffers, int ca
     char buffer[BUFFER_SIZE];
 
     ssize_t r_bytes = recv(caddr_fd, buffer, BUFFER_SIZE, 0);
-
     if (r_bytes > 0 )
         (*clientBuffers)[caddr_fd].append(buffer, r_bytes);
-    std::memset(buffer, 0, BUFFER_SIZE);
+    else
+    {
+        if (r_bytes == 0)
+            Announcer::info("Server", "Client disconnected");
+        else
+            Announcer::error("Server", "Error in recv");
+        close(caddr_fd);
+        clientBuffers->erase(caddr_fd);
+        throw std::runtime_error("has problem with recv");
+    }
 }
 
 void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd)
 {
-    getContentOfClient(clientBuffers, caddr_fd);
+    try
+    {
+        getContentOfClient(clientBuffers, caddr_fd);
+    }
+    catch(const std::exception& e)
+    {
+        const char* msg = e.what();
+        if (std::string(msg).compare("has problem with recv") != 0)
+            Announcer::error("Server", msg);
+        std::runtime_error(const_cast<char *>(msg));
+    }
     std::string& content = (*clientBuffers)[caddr_fd];
+	content = Utils::trim(content, " ");
     size_t header_end = content.find("\r\n\r\n");
-
     if (header_end != std::string::npos)
     {
         size_t total = header_end + 4 + getContentLength(content);
         if (content.length() >= total)
         {
-            parseHttpRequest(content, caddr_fd);
-            status = 200;
-            std::string response = generateHttpResponse(status);
-            send(caddr_fd, response.c_str(), response.length(), MSG_DONTWAIT);
-            clientBuffers->erase(caddr_fd);
-			_header.clear();
-            close(caddr_fd);
+            _badRequest = false;
+			if (content == "\r\n\r\n") {
+				_badRequest = true;
+				generateHttpResponse(400);
+			} else {
+				 parseHttpRequest(content, caddr_fd);
+            	responser[caddr_fd].response = generateHttpResponse(200);
+			}
+            handleClients::modifySocketEvents(caddr_fd, EPOLLIN | EPOLLOUT);
         }
     }
+}
+
+void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_fd)
+{
+	std::string response = responser[caddr_fd].response;
+	size_t bytesToSend = response.length() - responser[caddr_fd].bytesSent;
+	const char* dataToSend = response.c_str() + responser[caddr_fd].bytesSent;
+
+	ssize_t sent = send(caddr_fd, dataToSend, bytesToSend, 0);
+	if (sent <= 0)
+	{
+		clientBuffers->erase(caddr_fd);
+		close(caddr_fd);
+		responser[caddr_fd].headers.clear();
+		throw std::runtime_error("Disconnect");
+	}
+
+	responser[caddr_fd].bytesSent += sent;
+	
+	if (responser[caddr_fd].bytesSent >= response.length()) {
+		responser[caddr_fd].bytesSent = 0;
+		
+		handleClients::modifySocketEvents(caddr_fd, EPOLLIN);
+
+		clientBuffers->erase(caddr_fd);
+		_header.clear();
+
+		if (!responser[caddr_fd].headers["Connection"].compare("close") || responser[caddr_fd].headers["Connection"].empty())
+		{
+			close(caddr_fd);
+			responser[caddr_fd].headers.clear();
+			throw std::runtime_error("Disconnect");
+		}
+	}
 }
 
 void Server::start()
@@ -167,6 +226,6 @@ void Server::start()
 }
 
 Server::~Server() {
-    close(_epoll_fd);
-    close(_server_fd);
+	if (_epoll_fd != -1) close(_epoll_fd);
+    if (_server_fd != -1) close(_server_fd);
 }

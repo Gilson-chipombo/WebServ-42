@@ -21,19 +21,15 @@ else:
 
 
 def redirectResponse():
-	print("HTTP/1.1 301 Moved Permanently")
-	print("Location: /cgi-bin/list_files.py")
-	print("Connection: keep-alive")
-	print("Keep-Alive: timeout=60, max=100")
-	print("Host: webserv.com\n")
+	print("HTTP/1.1 301 Moved Permanently\r")
+	print("Location: /cgi-bin/list_files.py\r")
+	print("Connection: keep-alive\r")
+	print("Content-Length: 0\r")
+	print("Keep-Alive: timeout=60, max=100\r")
+	print("\r")
 
 def notFoundResponse():
-	print("HTTP/1.1 404 Not Found")
-	print("Connection: keep-alive")
-	print("Content-Type: text/html")
-	print("Keep-Alive: timeout=60, max=100")
-	print("Host: webserv.com\n")
-	print(f"""
+	html_content = f"""
 <html lang="pt-PT">
 	<head>
 		<title>File Not Found</title>
@@ -41,15 +37,17 @@ def notFoundResponse():
 	<body>
 		<h1>{message}</h1>
 	</body>
-</html>""")
+</html>"""
+	print("HTTP/1.1 404 Not Found\r")
+	print("Connection: keep-alive\r")
+	print("Content-Type: text/html\r")
+	print("Content-Length: " + str(len(html_content.encode('utf-8'))) + "\r")
+	print("Keep-Alive: timeout=60, max=100\r")
+	print("\r")
+	print(html_content, end="")
 
 def badRequestResponse():
-	print("HTTP/1.1 400 Bad Request")
-	print("Connection: keep-alive")
-	print("Content-Type: text/html")
-	print("Keep-Alive: timeout=60, max=100")
-	print("Host: webserv.com\n")
-	print(f"""
+	html_content = f"""
 <html lang="pt-PT">
 	<head>
 		<title>Bad Request</title>
@@ -57,7 +55,14 @@ def badRequestResponse():
 	<body>
 		<h1>{message}</h1>
 	</body>
-</html>""")
+</html>"""
+	print("HTTP/1.1 400 Bad Request\r")
+	print("Connection: keep-alive\r")
+	print("Content-Type: text/html\r")
+	print("Content-Length: " + str(len(html_content.encode('utf-8'))) + "\r")
+	print("Keep-Alive: timeout=60, max=100\r")
+	print("\r")
+	print(html_content, end="")
 
 
 if statusCode == 200:

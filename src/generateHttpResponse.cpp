@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   generateHttpResponse.cpp                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ansebast <ansebast@student.42luanda.com    +#+  +:+       +#+        */
+/*   By: dgermano <dgermano@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/26 17:34:56 by gbravo-f          #+#    #+#             */
-/*   Updated: 2025/07/30 13:43:51 by ansebast         ###   ########.fr       */
+/*   Updated: 2025/08/07 13:28:57 by dgermano         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ std::string Server::serveFile(std::string& filename, int statusCode, const Serve
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
 	<< "Connection: keep-alive\r\n"
     << "Keep-Alive: timeout=120, max=100\r\n"
-    << "Host: webserver.com\r\n"
+	<< "Connection: "; ss << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive");  ss << "\r\n"
 	<< "\r\n"
 	<< buffer.str();
 
@@ -120,16 +120,18 @@ std::string Server::serveAutoIndexPage(std::string& dirPath, int statusCode)
 	<< "Content-Length: " << buffer.str().length() << "\r\n"
     << "Connection: keep-alive" << "\r\n"
     << "Keep-Alive: timeout=60, max=100"
-	<< "Host: webserver.com" << "\r\n"
+	<< "Host: " << config.serverName << "\r\n"
+	<< "Connection: "; ss << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive");  ss << "\r\n"
 	<< "\r\n"
-	<< buffer.str();
+	<< buffer.str(); 
 	
 	return ss.str();
 }
 
 std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArgs& route)
 {
-	int pipefd[2];
+	int outputPipe[2];
+	int statusProcess = 0;
 	int inputPipe[2];
 
 	pid_t cpid;
@@ -139,7 +141,7 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	if (stat(dirRequest.c_str(), &statBuf) != 0)
 		return serveFile(this->config.errorPages[404], 404);
 	
-	if (pipe(pipefd) == -1)
+	if (pipe(outputPipe) == -1)
 		return serveFile(this->config.errorPages[500], 500);
 	
 	if (method == "POST" || method == "DELETE") {
@@ -147,15 +149,8 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 			return serveFile(this->config.errorPages[500], 500);
 	}
 	
-	cpid = fork();
-	if (cpid == -1) {
-		return serveFile(this->config.errorPages[500], 500);
-	}
 	std::string extension = dirRequest.substr(dirRequest.find_last_of('.'));
-
-	char cwd[1024];
-	getcwd(cwd, sizeof(cwd));
-	std::string execPath = std::string(cwd) + "/" + dirRequest;
+	std::string execPath = dirRequest;
 	
 	std::vector<std::string> envStrings;
 	std::stringstream portStr;
@@ -191,11 +186,16 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	}
 	envp.push_back(NULL);
 
+	cpid = fork();
+	if (cpid == -1) {
+		return serveFile(this->config.errorPages[500], 500);
+	}
+	
 	if (cpid == 0)
 	{
-		dup2(pipefd[1], STDOUT_FILENO);
-		close(pipefd[0]);
-		close(pipefd[1]);
+		dup2(outputPipe[1], STDOUT_FILENO);
+		close(outputPipe[0]);
+		close(outputPipe[1]);
 
 		if (method == "POST" || method == "DELETE") {
 			dup2(inputPipe[0], STDIN_FILENO);
@@ -210,26 +210,63 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		};
 
 		execve(argv[0], argv, envp.data());
-		exit(1);
+		kill(cpid, SIGKILL);
 	}
 	else {
 		if (method == "POST" || method == "DELETE") {
 			close(inputPipe[0]);
-			write(inputPipe[1], postData.c_str(), postData.length());
+			ssize_t written = write(inputPipe[1], postData.c_str(), postData.length());
+			if (written < 0) {
+				close(inputPipe[1]);
+				close(outputPipe[0]);
+				kill(cpid, SIGKILL);
+				waitpid(cpid, &statusProcess, 0);
+				return serveFile(this->config.errorPages[500], 500);
+			}
 			close(inputPipe[1]);
 		}
 		
-		close(pipefd[1]);
+		close(outputPipe[1]);
 		ssize_t bytesRead;
 		char buffer[1024];
+		size_t time = 0;
+		bool processFinished = false;
+		
+		while (!processFinished) {
+			bytesRead = read(outputPipe[0], buffer, sizeof(buffer));
+			if (bytesRead > 0) {
+				ss.write(buffer, bytesRead);
+			} else if (bytesRead == 0) {
+				pid_t result = waitpid(cpid, &statusProcess, WNOHANG);
+				if (result > 0) {
+					processFinished = true;
+					break;
+				}
+			} else if (bytesRead < 0) {
+				Announcer::error("CGI", "Error reading from pipe");
+				kill(cpid, SIGKILL);
+				waitpid(cpid, &statusProcess, 0);
+				break;
+			}
 
-		while ((bytesRead = read(pipefd[0], buffer, sizeof(buffer))) > 0) {
-			ss.write(buffer, bytesRead);
+			if (time++  > 400000) {
+				Announcer::error("CGI", "Timeout for CGI");
+				kill(cpid, SIGKILL);
+				waitpid(cpid, &statusProcess, 0);
+				break;
+			}
+
+			pid_t result = waitpid(cpid, &statusProcess, WNOHANG);
+			if (result > 0) {
+				processFinished = true;
+				while ((bytesRead = read(outputPipe[0], buffer, sizeof(buffer))) > 0) {
+					ss.write(buffer, bytesRead);
+				}
+				break;
+			}
 		}
-		close(pipefd[0]);
 
-		int statusProcess;
-		waitpid(cpid, &statusProcess, 0);
+		close(outputPipe[0]);
 	}
 
 	for (size_t i = 0; i < envp.size() - 1; ++i) {
@@ -237,18 +274,56 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	}
 
 	std::string result = ss.str();
-	if (result.find("HTTP/1.1") != 0) {
+	if (statusProcess != 0) {
+		return serveFile(this->config.errorPages[500], 500);
+	}
+	if (result.find("HTTP/1.1") == std::string::npos) {
 		std::stringstream httpResponse;
+		
+		size_t headerEnd = result.find("\r\n\r\n");
+		if (headerEnd == std::string::npos) {
+			headerEnd = result.find("\n\n");
+			if (headerEnd != std::string::npos) {
+				headerEnd += 2;
+			}
+		} else {
+			headerEnd += 4;
+		}
+		
+		std::string body;
+		std::string headers;
+		
+		if (headerEnd != std::string::npos) {
+			headers = result.substr(0, headerEnd);
+			body = result.substr(headerEnd);
+		} else {
+			body = result;
+			headers = "";
+		}
+		
 		httpResponse
 		<< "HTTP/1.1 200 OK\r\n"
-		<< "Connection: keep-alive\r\n"
+		<< "Connection: "; httpResponse << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive" );  httpResponse << "\r\n"
 		<< "Keep-Alive: timeout=60, max=100\r\n"
-		<< "Host: webserv.com\r\n"
-		<< result;
-
+		<< "Host: " << config.serverName <<"\r\n";
+		
+		if (result.find("Content-Type") == std::string::npos && result.find("Content-type") == std::string::npos) {
+			return serveFile(config.errorPages[500], 500);
+		}
+		
+		if (result.find("Content-Length") == std::string::npos && result.find("Content-length") == std::string::npos) {
+			httpResponse << "Content-Length: " << body.length() << "\r\n";
+		}
+		if (!headers.empty()) {
+			httpResponse << headers;
+			if (headers[headers.length() - 1] != '\n') {
+				httpResponse << "\r\n";
+			}
+		}
+		
+		httpResponse << body;
 		return httpResponse.str();
 	}
-	
 	return result;
 }
 
@@ -268,10 +343,10 @@ std::string Server::methodNotAllowed(ServerConfig::LocationArgs route)
 	response << "HTTP/1.1 405 Method Not Allowed\n"
 	<< "Content-Type: text/html\n"
 	<< "Content-Length: " << body.str().length() << "\n"
-	<< "Connection: keep-alive\n"
+	<< "Connection: "; response << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive");  response << "\r\n"
 	<< "Keep-Alive: timeout=60, max=120\n"
 	<< "Allow: " << route.getAllowedMethods() << "\n"
-	<< "Host: webserver.com\n"
+	<< "Host: " << config.serverName << "\r\n"
 	<< "\n"
 	<< body.str();
 
@@ -300,17 +375,17 @@ std::string redirectResponse(const ServerConfig::LocationArgs& route)
 	status_messages[308] = "Permanent Redirect";
 	std::stringstream response;
 
-	response << "HTTP/1.1 " << route.redirectStatusCode << status_messages[route.redirectStatusCode] << "\n"
-	<< "Location: " << route.redirectPath << "\n"
-	<< "Content-Type: text/html\n"
-	<< "Content-Length: 0\n"
-	<< "Host: webserver.com\n\n";
+	response << "HTTP/1.1 " << route.redirectStatusCode << status_messages[route.redirectStatusCode] << "\r\n"
+	<< "Location: " << route.redirectPath << "\r\n"
+	<< "Content-Length: 0\r\n"
+	<< "Content-Type: text/html\r\n\r\n";
 
 	return response.str();
 }
 
 std::string Server::generateHttpResponse (int statusCode)
 {
+	path = Utils::urlDecode(path);
 	ServerConfig::LocationArgs route = findLocationPath(path);
 	size_t requestPos = path.find(route.path);
 	std::string request = "";
@@ -320,7 +395,11 @@ std::string Server::generateHttpResponse (int statusCode)
 		request = path.substr(requestPos);
 	}
 	std::string dirFileRequest = (request[0] != '/') ? route.root + "/" + request : route.root + request;
-	
+
+	if (http != "HTTP/1.1" || _badRequest) {
+		return serveFile(this->config.errorPages[400], 400);
+	}
+
 	if (!hasMethod(route, method)) {
 		return methodNotAllowed(route);
 	}
