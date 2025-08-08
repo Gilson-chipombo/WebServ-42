@@ -307,19 +307,18 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		<< "Keep-Alive: timeout=60, max=100\r\n"
 		<< "Host: " << config.serverName <<"\r\n";
 		
-		if (!headers.empty()) {
-			httpResponse << headers;
-			if (headers[headers.length() - 1] != '\n') {
-				httpResponse << "\r\n";
-			}
-		}
-		
 		if (result.find("Content-Type") == std::string::npos && result.find("Content-type") == std::string::npos) {
 			return serveFile(config.errorPages[500], 500);
 		}
 		
 		if (result.find("Content-Length") == std::string::npos && result.find("Content-length") == std::string::npos) {
 			httpResponse << "Content-Length: " << body.length() << "\r\n";
+		}
+		if (!headers.empty()) {
+			httpResponse << headers;
+			if (headers[headers.length() - 1] != '\n') {
+				httpResponse << "\r\n";
+			}
 		}
 		
 		httpResponse << body;
