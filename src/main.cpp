@@ -37,6 +37,10 @@ int	main(int ac, char **av)
 		{
 			if (i + 1 == servers.size())
 			{
+				for (std::map<int, Server*>::iterator it = servs.begin(); it != servs.end(); ++it) {
+					delete it->second;
+				}
+				delete server;
 				Announcer::error( RED "FATAL ERROR" WHITE, e.what());
 				return 1;
 			}

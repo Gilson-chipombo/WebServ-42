@@ -112,6 +112,8 @@ Server::Server(const ServerConfig::ServerArgs& config)
     this->_server_fd = -1;
     this->_running = false;
 	this->_badRequest = false;
+	this->_epoll_fd = -1;
+	this->_server_fd = -1;
     defineVhost(this);
 }
 
@@ -224,6 +226,6 @@ void Server::start()
 }
 
 Server::~Server() {
-    close(_epoll_fd);
-    close(_server_fd);
+	if (_epoll_fd != -1) close(_epoll_fd);
+    if (_server_fd != -1) close(_server_fd);
 }
