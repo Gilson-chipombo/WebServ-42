@@ -30,7 +30,7 @@ class Server {
         struct ResponseInfo {
             std::string response;
             std::map<std::string, std::string> headers;
-            bool checked;
+			size_t bytesSent;
         };
     private:
         struct sockaddr_in saddr;

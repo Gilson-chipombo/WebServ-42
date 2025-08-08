@@ -158,58 +158,58 @@ void Server::communicate(std::map<int, std::string>* clientBuffers, int caddr_fd
     catch(const std::exception& e)
     {
         const char* msg = e.what();
-		if (std::string(msg).compare("has problem with recv") != 0)
-        	Announcer::error("Server", msg);
+        if (std::string(msg).compare("has problem with recv") != 0)
+            Announcer::error("Server", msg);
         std::runtime_error(const_cast<char *>(msg));
     }
     std::string& content = (*clientBuffers)[caddr_fd];
     size_t header_end = content.find("\r\n\r\n");
     if (header_end != std::string::npos)
     {
-
         size_t total = header_end + 4 + getContentLength(content);
         if (content.length() >= total)
         {
-			_badRequest = false;
-
-            parseHttpRequest(content, caddr_fd); 
+            _badRequest = false;
+            parseHttpRequest(content, caddr_fd);
             responser[caddr_fd].response = generateHttpResponse(200);
-            responser[caddr_fd].checked = true;
-            
+
             handleClients::modifySocketEvents(caddr_fd, EPOLLIN | EPOLLOUT);
-			
         }
     }
 }
 
 void Server::sendResponse(std::map<int, std::string>* clientBuffers, int caddr_fd)
 {
-        if(responser[caddr_fd].checked)
-        {
-            responser[caddr_fd].checked = !responser[caddr_fd].checked;
-            std::string response = responser[caddr_fd].response;
-            ssize_t sent = send(caddr_fd, response.c_str(), response.length(), 0);
-            if (sent <= 0)
-            {
-                clientBuffers->erase(caddr_fd);
-                close(caddr_fd);
-                responser[caddr_fd].headers.clear();
-                throw std::runtime_error("Disconnect");
-            }
-            
-            handleClients::modifySocketEvents(caddr_fd, EPOLLIN);
-            
-            clientBuffers->erase(caddr_fd);
-            _header.clear();
-            close(caddr_fd);
+	std::string response = responser[caddr_fd].response;
+	size_t bytesToSend = response.length() - responser[caddr_fd].bytesSent;
+	const char* dataToSend = response.c_str() + responser[caddr_fd].bytesSent;
 
-            if (!responser[caddr_fd].headers["Connection"].compare("close") || responser[caddr_fd].headers["Connection"].empty())
-            {
-                close(caddr_fd);
-                responser[caddr_fd].headers.clear();
-                throw std::runtime_error("Disconnect");
-            }
-        }
+	ssize_t sent = send(caddr_fd, dataToSend, bytesToSend, 0);
+	if (sent <= 0)
+	{
+		clientBuffers->erase(caddr_fd);
+		close(caddr_fd);
+		responser[caddr_fd].headers.clear();
+		throw std::runtime_error("Disconnect");
+	}
+
+	responser[caddr_fd].bytesSent += sent;
+	
+	if (responser[caddr_fd].bytesSent >= response.length()) {
+		responser[caddr_fd].bytesSent = 0;
+		
+		handleClients::modifySocketEvents(caddr_fd, EPOLLIN);
+
+		clientBuffers->erase(caddr_fd);
+		_header.clear();
+
+		if (!responser[caddr_fd].headers["Connection"].compare("close") || responser[caddr_fd].headers["Connection"].empty())
+		{
+			close(caddr_fd);
+			responser[caddr_fd].headers.clear();
+			throw std::runtime_error("Disconnect");
+		}
+	}
 }
 
 void Server::start()
