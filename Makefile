@@ -11,20 +11,22 @@
 # **************************************************************************** #
 
 CXX = c++
-CXXFLAGS = -Wall -Wextra -Werror -g -std=c++98
+CXXFLAGS = -Wall -Wextra -Werror -g -std=c++98 -Iincludes
 NAME = webserv
 SRC = $(addprefix src/, server.cpp webserv.cpp main.cpp generateHttpResponse.cpp parseHttpRequest.cpp  \
 						ServerConfig.cpp utils.cpp handleClients.cpp multiplexing.cpp \
 						validateConfig.cpp announcer.cpp)
-OBJS = $(SRC:src/%.cpp=build/%.o)
 
+OBJS = $(SRC:src/%.cpp=build/%.o)
+HEADERS = $(addprefix includes/, server.hpp webserv.hpp ServerConfig.hpp Utils.hpp handleClients.hpp \
+							announcer.hpp)
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
 	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 
-build/%.o: src/%.cpp
+build/%.o: src/%.cpp $(HEADERS)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@	
 
