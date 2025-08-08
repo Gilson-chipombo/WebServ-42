@@ -230,10 +230,18 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 		ssize_t bytesRead;
 		char buffer[1024];
 		size_t time = 0;
-		while (true) {
+		bool processFinished = false;
+		
+		while (!processFinished) {
 			bytesRead = read(outputPipe[0], buffer, sizeof(buffer));
 			if (bytesRead > 0) {
 				ss.write(buffer, bytesRead);
+			} else if (bytesRead == 0) {
+				pid_t result = waitpid(cpid, &statusProcess, WNOHANG);
+				if (result > 0) {
+					processFinished = true;
+					break;
+				}
 			} else if (bytesRead < 0) {
 				Announcer::error("CGI", "Error reading from pipe");
 				kill(cpid, SIGKILL);
@@ -250,8 +258,12 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 
 			pid_t result = waitpid(cpid, &statusProcess, WNOHANG);
 			if (result > 0) {
+				processFinished = true;
+				while ((bytesRead = read(outputPipe[0], buffer, sizeof(buffer))) > 0) {
+					ss.write(buffer, bytesRead);
+				}
 				break;
-			} 
+			}
 		}
 
 		close(outputPipe[0]);
@@ -267,15 +279,50 @@ std::string Server::handleCgi(std::string& dirRequest, ServerConfig::LocationArg
 	}
 	if (result.find("HTTP/1.1") == std::string::npos) {
 		std::stringstream httpResponse;
+		
+		size_t headerEnd = result.find("\r\n\r\n");
+		if (headerEnd == std::string::npos) {
+			headerEnd = result.find("\n\n");
+			if (headerEnd != std::string::npos) {
+				headerEnd += 2;
+			}
+		} else {
+			headerEnd += 4;
+		}
+		
+		std::string body;
+		std::string headers;
+		
+		if (headerEnd != std::string::npos) {
+			headers = result.substr(0, headerEnd);
+			body = result.substr(headerEnd);
+		} else {
+			body = result;
+			headers = "";
+		}
+		
 		httpResponse
 		<< "HTTP/1.1 200 OK\r\n"
 		<< "Connection: "; httpResponse << ((!_header["Connection"].compare("close")) ? "close" : "keep-alive" );  httpResponse << "\r\n"
 		<< "Keep-Alive: timeout=60, max=100\r\n"
 		<< "Host: " << config.serverName <<"\r\n";
-		if (result.find("Content-Type") == std::string::npos && result.find("Content-type") == std::string::npos)
+		
+		if (!headers.empty()) {
+			httpResponse << headers;
+			if (headers[headers.length() - 1] != '\n') {
+				httpResponse << "\r\n";
+			}
+		}
+		
+		if (result.find("Content-Type") == std::string::npos && result.find("Content-type") == std::string::npos) {
 			return serveFile(config.errorPages[500], 500);
-		httpResponse << result;
-
+		}
+		
+		if (result.find("Content-Length") == std::string::npos && result.find("Content-length") == std::string::npos) {
+			httpResponse << "Content-Length: " << body.length() << "\r\n";
+		}
+		
+		httpResponse << body;
 		return httpResponse.str();
 	}
 	return result;

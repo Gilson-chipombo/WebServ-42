@@ -63,5 +63,7 @@ html = template.render(
 	host="http://" + os.environ.get("HTTP_HOST")
 )
 
-print("Content-Type: text/html\n")
-print(html)
+print("Content-Type: text/html\r")
+print("Content-Length: " + str(len(html.encode('utf-8'))) + "\r")
+print("\r")
+print(html, end="")
